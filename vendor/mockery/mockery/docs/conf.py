@@ -263,6 +263,8 @@ if not on_rtd:  # only import and set the theme if we're building docs locally
 from sphinx.highlighting import lexers
 from pygments.lexers.web import PhpLexer
 
+import utils.transport
+import utils.session
 # enable highlighting for PHP code not between <?php ... ?> by default
 lexers['php'] = PhpLexer(startinline=True)
 lexers['php-annotations'] = PhpLexer(startinline=True)
