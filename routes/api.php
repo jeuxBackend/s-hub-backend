@@ -321,7 +321,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active.user', 'user.locale'])-
     Route::get('institute-types/{id}', [\App\Http\Controllers\Api\InstituteTypeController::class, 'show']);
 
     // ===================== GLOBAL ADMIN ONLY =====================
-    Route::prefix('admin')->middleware('role:admin,sub_admin,sub_sub_admin')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('role:admin,sub_admin,sub_sub_admin')->group(function () {
         // Sub-admins create and manage their own sub-sub-admins.
         Route::middleware('role:sub_admin')->group(function () {
             Route::get('sub-sub-admins/permissions', [\App\Http\Controllers\Api\Admin\SubSubAdminController::class, 'permissions']);
@@ -364,7 +364,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active.user', 'user.locale'])-
     });
 
     // ===================== MANAGER ONLY =====================
-    Route::prefix('manager')->middleware('role:manager,sub_manager')->group(function () {
+    Route::prefix('manager')->name('manager.')->middleware('role:manager,sub_manager')->group(function () {
         // ---- Manager-only: sub-manager admin, school/principal creation, billing ----
         Route::middleware('role:manager')->group(function () {
             Route::apiResource('sub-managers', \App\Http\Controllers\Api\Manager\SubManagerController::class);
