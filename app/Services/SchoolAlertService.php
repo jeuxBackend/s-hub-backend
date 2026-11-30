@@ -11,6 +11,7 @@ use App\Models\SchoolAlert;
 use App\Models\SchoolAlertResponse;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\Lang;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -428,15 +429,17 @@ class SchoolAlertService
             $alert
         );
 
-        $title = $requiresConfirmation
-            ? "Confirm {$alertTypeLabel} Alert"
-            : ($alert->type === 'emergency' ? 'Emergency Alert' : 'Abduction Alert Activated');
-
-        $message = $requiresConfirmation
-            ? "A potential {$alert->type} alert requires confirmation from another teacher, school-admin, or principal."
-            : ($alert->message ?: $title);
-
         foreach ($recipients as $recipient) {
+            $title = $requiresConfirmation
+                ? Lang::t('Confirm :type Alert', ['type' => Lang::t($alertTypeLabel, [], $recipient)], $recipient)
+                : ($alert->type === 'emergency'
+                    ? Lang::t('Emergency Alert', [], $recipient)
+                    : Lang::t('Abduction Alert Activated', [], $recipient));
+
+            $message = $requiresConfirmation
+                ? Lang::t('A potential :type alert requires confirmation from another teacher, school-admin, or principal.', ['type' => Lang::t($alert->type, [], $recipient)], $recipient)
+                : ($alert->message ? Lang::t($alert->message, [], $recipient) : $title);
+
             $notification = NotificationLog::create([
                 'user_id' => $recipient->id,
                 'type' => 'school_alert',
@@ -500,27 +503,29 @@ class SchoolAlertService
             $alert
         );
 
-        $title = 'School Alert Resolved';
+        $resolverName = null;
 
         if ($actor) {
             $resolverName = $actor->full_name
                 ?? trim(($actor->first_name ?? '') . ' ' . ($actor->last_name ?? '') . ' ' . ($actor->sure_name ?? ''));
-
-            $message = sprintf(
-                '%s alert "%s" has been resolved by %s.',
-                ucfirst($alert->type),
-                $alert->title,
-                $resolverName
-            );
-        } else {
-            $message = sprintf(
-                '%s alert "%s" was automatically marked resolved after expiring with no action taken.',
-                ucfirst($alert->type),
-                $alert->title
-            );
         }
 
         foreach ($recipients as $recipient) {
+            $title = Lang::t('School Alert Resolved', [], $recipient);
+
+            if ($actor) {
+                $message = Lang::t(':type alert ":title" has been resolved by :resolver.', [
+                    'type' => Lang::t(ucfirst($alert->type), [], $recipient),
+                    'title' => Lang::t($alert->title, [], $recipient),
+                    'resolver' => $resolverName,
+                ], $recipient);
+            } else {
+                $message = Lang::t(':type alert ":title" was automatically marked resolved after expiring with no action taken.', [
+                    'type' => Lang::t(ucfirst($alert->type), [], $recipient),
+                    'title' => Lang::t($alert->title, [], $recipient),
+                ], $recipient);
+            }
+
             $notification = $this->createResolutionNotificationLog($recipient, $alert, $actor, $title, $message);
 
             if (!$notification) {

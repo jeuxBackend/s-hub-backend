@@ -29,6 +29,7 @@ class Admin extends Authenticatable
         'role',
         'manager_id',
         'parent_id',
+        'locale',
         'status',
         'permissions',
         'emergency_contact_name',

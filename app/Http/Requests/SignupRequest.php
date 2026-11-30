@@ -19,6 +19,7 @@ class SignupRequest extends FormRequest
             'email'            => ['required', 'email', 'unique:users,email'],
             'phone_number'     => ['required', 'unique:users,phone_number'],
             'country'   => ['nullable', 'string', 'size:2', 'alpha'],
+            'locale'    => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Support\Locale::supported())],
             'state'     => ['nullable', 'string', 'max:100'],
             'province'     => ['nullable', 'string', 'max:100'],
             'city'     => ['nullable', 'string', 'max:100'],

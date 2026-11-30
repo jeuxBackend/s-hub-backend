@@ -6,6 +6,7 @@ use App\Models\StudentAttendance;
 use App\Models\Student;
 use App\Models\NotificationLog;
 use App\Models\User;
+use App\Support\Lang;
 use App\Enums\AttendanceStatus;
 use App\Enums\UserRole;
 use App\Services\FirebaseNotificationService;
@@ -147,8 +148,13 @@ class MarkAttendanceAction
                 ->where('id', $student->classroom_id)
                 ->value('name');
 
-            $title = 'Low Student Attendance Alert';
-            $message = "{$student->first_name} {$student->last_name} {$student->sur_name} in {$classroomName} has low attendance of {$attendancePercentage}% (absence rate: {$absencePercentage}%). Immediate review required.";
+            $title = Lang::t('Low Student Attendance Alert', [], $principal);
+            $message = Lang::t(':student in :class has low attendance of :attendance% (absence rate: :absence%). Immediate review required.', [
+                'student' => "{$student->first_name} {$student->last_name} {$student->sur_name}",
+                'class' => $classroomName,
+                'attendance' => $attendancePercentage,
+                'absence' => $absencePercentage,
+            ], $principal);
             
             $notificationLog = NotificationLog::create([
                 'user_id' => $principal->id,
@@ -219,8 +225,12 @@ class MarkAttendanceAction
 
         $parent = $student->guardian;
         $classroomName = $student->classroom?->name ?? DB::table('classrooms')->where('id', $student->classroom_id)->value('name');
-        $title = 'Student Marked Absent';
-        $message = "{$student->full_name} was marked absent in {$classroomName} on {$attendance->date?->toDateString()}. Please provide a reason.";
+        $title = Lang::t('Student Marked Absent', [], $parent);
+        $message = Lang::t(':student was marked absent in :class on :date. Please provide a reason.', [
+            'student' => $student->full_name,
+            'class' => $classroomName,
+            'date' => $attendance->date?->toDateString(),
+        ], $parent);
 
         $notificationLog = NotificationLog::create([
             'user_id' => $parent->id,

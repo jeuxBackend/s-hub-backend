@@ -112,8 +112,8 @@ class NotifyPrincipalLateTeacher extends Command
                     \App\Models\NotificationLog::expireAttendanceRequest($attendanceRequestKey);
 
                     if ($principal) {
-                        $title = 'Teacher Absent';
-                        $message = "Teacher {$teacher->full_name} has not marked attendance for the class ({$subject->name}) scheduled at {$classStartTime->format('g:i a')}.";
+                        $title = \App\Support\Lang::t('Teacher Absent', [], $principal);
+                        $message = \App\Support\Lang::t("Teacher :teacher has not marked attendance for the class (:subject) scheduled at :time.", ['teacher' => $teacher->full_name, 'subject' => $subject->name, 'time' => $classStartTime->format('g:i a')], $principal);
                         $this->storeAndSendNotification(
                             recipient: $principal,
                             type: 'teacher_absent_alert',
@@ -145,8 +145,8 @@ class NotifyPrincipalLateTeacher extends Command
                     }
 
                     if ($teacher instanceof User) {
-                        $teacherTitle = 'Attendance Marked Absent';
-                        $teacherMessage = "Your attendance was automatically marked absent for {$subject->name} because you were more than 15 minutes late.";
+                        $teacherTitle = \App\Support\Lang::t('Attendance Marked Absent', [], $teacher);
+                        $teacherMessage = \App\Support\Lang::t("Your attendance was automatically marked absent for :subject because you were more than 15 minutes late.", ['subject' => $subject->name], $teacher);
 
                         $this->storeAndSendNotification(
                             recipient: $teacher,

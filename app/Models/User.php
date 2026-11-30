@@ -41,6 +41,7 @@ class User extends Authenticatable
         'nationality',
         'country_of_birth',
         'primary_language',
+        'locale',
         'profile_picture',
         'staff_number',
 

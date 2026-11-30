@@ -96,8 +96,11 @@ class NotifyTeacherAttendance extends Command
                 continue;
             }
 
-            $title = 'Time for Class!';
-            $message = "It is time for your class ({$subject->name}) in {$entry->classroom?->name}. Please mark your attendance.";
+            $title = \App\Support\Lang::t('Time for Class!', [], $teacher);
+            $message = \App\Support\Lang::t("It is time for your class (:subject) in :class. Please mark your attendance.", [
+                'subject' => $subject->name,
+                'class' => $entry->classroom?->name ?? '',
+            ], $teacher);
             $attendanceRequestDate = $nowTeacher->toDateString();
             $attendanceRequestKey = NotificationLog::attendanceRequestKey(
                 (int) $subject->id,

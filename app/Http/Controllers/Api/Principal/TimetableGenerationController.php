@@ -12,6 +12,7 @@ use App\Http\Requests\Timetable\SwapTimetableEntriesRequest;
 use App\Http\Requests\Timetable\UpdateTimetableEntryRequest;
 use App\Http\Resources\TimetableEntryResource;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Models\SchoolTimetableConfig;
 use App\Models\TimetableEntry;
 use App\Models\User;
@@ -705,8 +706,8 @@ class TimetableGenerationController extends Controller
             ->get();
 
         foreach ($teachers as $teacher) {
-            $title = 'Timetable Updated';
-            $message = 'Your subject timetable has been updated. Please view your class subjects timetable.';
+            $title = Lang::t('Timetable Updated', [], $teacher);
+            $message = Lang::t('Your subject timetable has been updated. Please view your class subjects timetable.', [], $teacher);
             $notificationMeta = array_merge([
                 'teacher_id' => $teacher->id,
                 'config_id' => $config->id,

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Rota\ManageRotaRequest;
 use App\Http\Resources\TimetableEntryResource;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Models\TimetableEntry;
 use App\Models\User;
 use App\Services\FirebaseNotificationService;
@@ -139,8 +140,8 @@ class RotaController extends Controller
             $subjects = $items->pluck('subject.name')->filter()->unique()->values();
             $classrooms = $items->pluck('classroom.name')->filter()->unique()->values();
 
-            $title = 'Timetable Updated';
-            $message = 'Your subject timetable has been updated. Please view your class subjects timetable.';
+            $title = Lang::t('Timetable Updated', [], $teacher);
+            $message = Lang::t('Your subject timetable has been updated. Please view your class subjects timetable.', [], $teacher);
 
             $log = NotificationLog::create([
                 'user_id' => $teacher->id,

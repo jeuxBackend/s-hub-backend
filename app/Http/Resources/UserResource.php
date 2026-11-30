@@ -25,6 +25,7 @@ class UserResource extends JsonResource
             'longitude' => $this->longitude,
             'latitude' => $this->latitude,
             'country' => $this->country,
+            'locale' => $this->locale,
             'state' => $this->state,
             'province' => $this->province,
             'city' => $this->city,

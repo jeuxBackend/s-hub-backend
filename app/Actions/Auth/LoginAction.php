@@ -40,6 +40,7 @@ class LoginAction
             'device_id' => $data['device_id'] ?? $user->device_id,
             'fcm_token' => $data['fcm_token'] ?? $user->fcm_token,
             'timezone' => $data['timezone'] ?? $user->timezone,
+            'locale' => \App\Support\Locale::normalize($data['locale'] ?? null) ?? $user->locale,
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;

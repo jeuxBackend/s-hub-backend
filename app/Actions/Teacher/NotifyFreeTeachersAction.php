@@ -3,6 +3,7 @@
 namespace App\Actions\Teacher;
 
 use App\Models\User;
+use App\Support\Lang;
 use App\Models\Subject;
 use App\Models\TeacherAttendance;
 use App\Services\FirebaseNotificationService;
@@ -71,8 +72,8 @@ class NotifyFreeTeachersAction
                 );
 
                 // Send notification
-                $notificationTitle = 'Extra Class Assignment';
-                $notificationBody = $message ?? "You have been assigned to an extra class for {$lecture->name}";
+                $notificationTitle = Lang::t('Extra Class Assignment', [], $teacher);
+                $notificationBody = $message ?? Lang::t('You have been assigned to an extra class for :lecture', ['lecture' => $lecture->name], $teacher);
 
                 $this->notificationService->sendToToken(
                     $teacher->fcm_token,

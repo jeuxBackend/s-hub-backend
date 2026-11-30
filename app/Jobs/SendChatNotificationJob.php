@@ -65,11 +65,11 @@ class SendChatNotificationJob implements ShouldQueue
 
             $body = $this->message->body;
             if (!$body && $this->message->attachment) {
-                $body = '📷 Sent an attachment';
+                $body = \App\Support\Lang::t('📷 Sent an attachment', [], $receiver);
             }
 
             $notification = Notification::create(
-                "New message from $senderName",
+                \App\Support\Lang::t("New message from :sender", ['sender' => $senderName], $receiver),
                 $body
             );
 

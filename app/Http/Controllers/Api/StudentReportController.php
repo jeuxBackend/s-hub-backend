@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\StudentReport;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Http\Resources\StudentReportResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -105,8 +106,8 @@ class StudentReportController extends Controller
                     $principalNotification = NotificationLog::create([
                         'user_id' => $principal->id,
                         'type' => 'student_report_created',
-                        'title' => 'New Student Report Created',
-                        'message' => "A new report has been created for {$student->full_name} by {$user->full_name}",
+                        'title' => Lang::t('New Student Report Created', [], $principal),
+                        'message' => Lang::t('A new report has been created for :student by :teacher', ['student' => $student->full_name, 'teacher' => $user->full_name], $principal),
                         'is_read' => false,
                         'meta' => [
                             'report_id' => $report->id,
@@ -126,8 +127,8 @@ class StudentReportController extends Controller
                     if ($principal->notifications_enabled && $principal->fcm_token) {
                         $firebaseNotificationService->sendToToken(
                             $principal->fcm_token,
-                            'New Student Report Created',
-                            "A new report has been created for {$student->full_name} by {$user->full_name}",
+                            Lang::t('New Student Report Created', [], $principal),
+                            Lang::t('A new report has been created for :student by :teacher', ['student' => $student->full_name, 'teacher' => $user->full_name], $principal),
                             [
                                 'type' => 'student_report_created',
                                 'report_id' => (string)$report->id,
@@ -182,8 +183,8 @@ class StudentReportController extends Controller
                     NotificationLog::create([
                         'user_id' => $report->teacher_id,
                         'type' => 'report_rejected',
-                        'title' => 'Student Report Rejected',
-                        'message' => "The report you submitted for student ID {$report->student_id} was rejected.",
+                        'title' => Lang::t('Student Report Rejected', [], $teacher),
+                        'message' => Lang::t('The report you submitted for student ID :id was rejected.', ['id' => $report->student_id], $teacher),
                         'is_read' => false,
                         'meta' => [
                             'report_id' => $report->id,
@@ -200,8 +201,8 @@ class StudentReportController extends Controller
                     if ($teacher->notifications_enabled && $teacher->fcm_token) {
                         $firebaseNotificationService->sendToToken(
                             $teacher->fcm_token,
-                            'Student Report Rejected',
-                            "The report you submitted for {$studentName} was rejected." . ($request->reason ? " Reason: {$request->reason}" : ""),
+                            Lang::t('Student Report Rejected', [], $teacher),
+                            Lang::t('The report you submitted for :student was rejected.', ['student' => $studentName], $teacher) . ($request->reason ? Lang::t(' Reason: :reason', ['reason' => $request->reason], $teacher) : ""),
                             [
                                 'type' => 'report_rejected',
                                 'report_id' => (string)$report->id,
@@ -219,8 +220,8 @@ class StudentReportController extends Controller
                         NotificationLog::create([
                             'user_id' => $student->guardian_id,
                             'type' => 'report_approved',
-                            'title' => 'New Student Report',
-                            'message' => "A new {$report->report_type} report has been published for {$studentName}.",
+                            'title' => Lang::t('New Student Report', [], $parent),
+                            'message' => Lang::t('A new :type report has been published for :student.', ['type' => $report->report_type, 'student' => $studentName], $parent),
                             'is_read' => false,
                             'meta' => [
                                 'report_id' => $report->id,
@@ -238,8 +239,8 @@ class StudentReportController extends Controller
                         if ($parent->notifications_enabled && $parent->fcm_token) {
                             $firebaseNotificationService->sendToToken(
                                 $parent->fcm_token,
-                                'New Student Report',
-                                "A new {$report->report_type} report has been published for {$studentName}.",
+                                Lang::t('New Student Report', [], $parent),
+                                Lang::t('A new :type report has been published for :student.', ['type' => $report->report_type, 'student' => $studentName], $parent),
                                 [
                                     'type' => 'report_approved',
                                     'report_id' => (string)$report->id,
@@ -258,8 +259,8 @@ class StudentReportController extends Controller
                     NotificationLog::create([
                         'user_id' => $report->teacher_id,
                         'type' => 'report_approved',
-                        'title' => 'Student Report Approved',
-                        'message' => "The report you submitted for {$studentName} has been approved.",
+                        'title' => Lang::t('Student Report Approved', [], $teacher),
+                        'message' => Lang::t('The report you submitted for :student has been approved.', ['student' => $studentName], $teacher),
                         'is_read' => false,
                         'meta' => [
                             'report_id' => $report->id,
@@ -275,8 +276,8 @@ class StudentReportController extends Controller
                     if ($teacher->notifications_enabled && $teacher->fcm_token) {
                         $firebaseNotificationService->sendToToken(
                             $teacher->fcm_token,
-                            'Student Report Approved',
-                            "The report you submitted for {$studentName} has been approved.",
+                            Lang::t('Student Report Approved', [], $teacher),
+                            Lang::t('The report you submitted for :student has been approved.', ['student' => $studentName], $teacher),
                             [
                                 'type' => 'report_approved',
                                 'report_id' => (string)$report->id,

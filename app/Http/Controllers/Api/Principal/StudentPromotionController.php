@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\StudentPreregistrationResource;
 use App\Models\Classroom;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Models\Student;
 use App\Models\StudentPreregistration;
 use App\Services\FirebaseNotificationService;
@@ -156,8 +157,12 @@ class StudentPromotionController extends Controller
                 );
             });
 
-            $title = 'Class Promotion Confirmation';
-            $message = "Your child {$student->full_name} is eligible for promotion from {$currentClassroom->name} to {$targetClassroom->name}. Please confirm if you want to continue their journey in our institute.";
+            $title = Lang::t('Class Promotion Confirmation', [], $student->guardian);
+            $message = Lang::t('Your child :student is eligible for promotion from :from to :to. Please confirm if you want to continue their journey in our institute.', [
+                'student' => $student->full_name,
+                'from' => $currentClassroom->name,
+                'to' => $targetClassroom->name,
+            ], $student->guardian);
 
             $notifiedParent = false;
             if (!($existingPromotion && $existingPromotion->status === 'submitted')) {

@@ -10,6 +10,7 @@ use App\Models\Institution;
 use App\Models\ManagerInvoice;
 use App\Models\NotificationLog;
 use App\Models\SchoolAlert;
+use App\Support\Lang;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -27,7 +28,7 @@ class AdminNotificationService
      *
      * @param  iterable<Admin>|Admin|null  $recipients
      */
-    public function send($recipients, string $type, string $title, string $message, array $meta = []): void
+    public function send($recipients, string $type, string $title, string $message, array $meta = [], array $replace = []): void
     {
         try {
             $list = $recipients instanceof Admin ? [$recipients] : collect($recipients ?? [])->all();
@@ -39,15 +40,19 @@ class AdminNotificationService
                 }
                 $seen[$admin->id] = true;
 
-                $this->deliver($admin, $type, $title, $message, $meta);
+                $this->deliver($admin, $type, $title, $message, $meta, $replace);
             }
         } catch (Throwable $e) {
             Log::error('Admin notification failed', ['type' => $type, 'error' => $e->getMessage()]);
         }
     }
 
-    private function deliver(Admin $admin, string $type, string $title, string $message, array $meta): void
+    private function deliver(Admin $admin, string $type, string $title, string $message, array $meta, array $replace = []): void
     {
+        // $title / $message are English templates; each admin reads them in their own language.
+        $title = Lang::t($title, $replace, $admin);
+        $message = Lang::t($message, $replace, $admin);
+
         try {
             $notification = NotificationLog::create([
                 'admin_id' => $admin->id,
@@ -140,8 +145,9 @@ class AdminNotificationService
             $this->adminLevelRecipients('School_Requests', [$school->id]),
             'school_request',
             'New school request',
-            "{$school->name} was submitted for approval.",
-            ['school_id' => $school->id]
+            ':school was submitted for approval.',
+            ['school_id' => $school->id],
+            ['school' => $school->name]
         );
     }
 
@@ -153,8 +159,9 @@ class AdminNotificationService
             $this->schoolManagers($school),
             'school_' . $decision,
             $approved ? 'School approved' : 'School rejected',
-            $approved ? "{$school->name} has been approved." : "{$school->name} has been rejected.",
-            ['school_id' => $school->id, 'status' => $decision]
+            $approved ? ':school has been approved.' : ':school has been rejected.',
+            ['school_id' => $school->id, 'status' => $decision],
+            ['school' => $school->name]
         );
     }
 
@@ -166,8 +173,9 @@ class AdminNotificationService
             $manager,
             'manager_invoice_' . $change,
             $change === 'created' ? 'New invoice' : 'Invoice updated',
-            "Invoice {$invoice->invoice_number} for {$invoice->currency} {$invoice->total_amount} is " . ($change === 'created' ? 'ready.' : 'updated.'),
-            ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number, 'status' => $invoice->status]
+            $change === 'created' ? 'Invoice :number for :currency :amount is ready.' : 'Invoice :number for :currency :amount is updated.',
+            ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number, 'status' => $invoice->status],
+            ['number' => $invoice->invoice_number, 'currency' => $invoice->currency, 'amount' => $invoice->total_amount]
         );
     }
 
@@ -175,14 +183,15 @@ class AdminNotificationService
     {
         $ids = $invoice->institution_id ? [$invoice->institution_id] : $this->managerInstitutionIds($invoice->manager_id);
         $manager = Admin::find($invoice->manager_id);
-        $who = $manager ? trim($manager->first_name . ' ' . $manager->last_name) : 'A manager';
+        $who = $manager ? trim($manager->first_name . ' ' . $manager->last_name) : '';
 
         $this->send(
             $this->adminLevelRecipients('Invoices', $ids),
             'manager_payment_submitted',
             'Payment awaiting confirmation',
-            "{$who} submitted payment for invoice {$invoice->invoice_number}.",
-            ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number, 'manager_id' => $invoice->manager_id]
+            $who !== '' ? ':manager submitted payment for invoice :number.' : 'A manager submitted payment for invoice :number.',
+            ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number, 'manager_id' => $invoice->manager_id],
+            ['manager' => $who, 'number' => $invoice->invoice_number]
         );
     }
 
@@ -192,8 +201,9 @@ class AdminNotificationService
             Admin::find($invoice->manager_id),
             'manager_payment_confirmed',
             'Payment confirmed',
-            "Your payment for invoice {$invoice->invoice_number} has been confirmed.",
-            ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number]
+            'Your payment for invoice :number has been confirmed.',
+            ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number],
+            ['number' => $invoice->invoice_number]
         );
     }
 
@@ -212,8 +222,9 @@ class AdminNotificationService
             $this->adminLevelRecipients('Reports', $ids),
             'general_report',
             'New report',
-            $report->title,
-            ['report_id' => $report->id]
+            ':title',
+            ['report_id' => $report->id],
+            ['title' => $report->title]
         );
     }
 
@@ -227,14 +238,16 @@ class AdminNotificationService
         $recipients = $this->schoolManagers($school)
             ->merge($this->adminLevelRecipients(null, [$school->id]));
 
-        $label = ucfirst($alert->type);
+        $isEmergency = $alert->type === 'emergency';
 
         $this->send(
             $recipients,
             'school_alert',
-            "{$label} alert at {$school->name}",
-            $alert->message ?: "A {$alert->type} alert is active.",
-            ['alert_id' => $alert->id, 'school_id' => $school->id, 'alert_type' => $alert->type, 'alert_status' => $alert->status]
+            $isEmergency ? 'Emergency alert at :school' : 'Abduction alert at :school',
+            // The alert's own text is stored when it is raised (English default or custom).
+            $alert->message ?: ($isEmergency ? 'An emergency alert is active.' : 'An abduction alert is active.'),
+            ['alert_id' => $alert->id, 'school_id' => $school->id, 'alert_type' => $alert->type, 'alert_status' => $alert->status],
+            ['school' => $school->name]
         );
     }
 
@@ -244,8 +257,9 @@ class AdminNotificationService
             $account,
             'account_created',
             'Welcome',
-            "Your account was created by {$createdBy}.",
-            ['role' => $account->role?->value ?? (string) $account->role]
+            'Your account was created by :creator.',
+            ['role' => $account->role?->value ?? (string) $account->role],
+            ['creator' => $createdBy]
         );
     }
 

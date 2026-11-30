@@ -221,18 +221,18 @@ class ReassignMissedProxyAttendance extends Command
                 )
             );
 
-            $title = 'Proxy Class Reassigned';
+            $title = \App\Support\Lang::t('Proxy Class Reassigned', [], $nextProxyTeacher);
 
 
             $message = "";
 
             if (!empty($subject->classroom->in_charge_id)) { // Fixed: was $lecture
 
-                $message = "You have assigned {$subject->name} in {$subject->classroom->name} and marks student attendance also.";
+                $message = \App\Support\Lang::t("You have assigned :subject in :class and marks student attendance also.", ['subject' => $subject->name, 'class' => $subject->classroom->name], $nextProxyTeacher);
 
             } else {
 
-                $message = "You have assigned {$subject->name} in {$subject->classroom->name}.";
+                $message = \App\Support\Lang::t("You have assigned :subject in :class.", ['subject' => $subject->name, 'class' => $subject->classroom->name], $nextProxyTeacher);
 
             }
 
@@ -344,8 +344,8 @@ class ReassignMissedProxyAttendance extends Command
             return;
         }
 
-        $title = 'Proxy Teacher Reassigned';
-        $message = "Proxy teacher for {$subject->name} has been reassigned from {$currentProxyTeacher->full_name} to {$nextProxyTeacher->full_name}.";
+        $title = \App\Support\Lang::t('Proxy Teacher Reassigned', [], $principal);
+        $message = \App\Support\Lang::t("Proxy teacher for :subject has been reassigned from :from to :to.", ['subject' => $subject->name, 'from' => $currentProxyTeacher->full_name, 'to' => $nextProxyTeacher->full_name], $principal);
 
         $log = NotificationLog::create([
             'user_id' => $principal->id,
@@ -422,8 +422,8 @@ class ReassignMissedProxyAttendance extends Command
             return;
         }
 
-        $title = 'Proxy Teacher Needs Attention';
-        $message = "No available replacement teacher could be assigned for {$subject->name}.";
+        $title = \App\Support\Lang::t('Proxy Teacher Needs Attention', [], $principal);
+        $message = \App\Support\Lang::t("No available replacement teacher could be assigned for :subject.", ['subject' => $subject->name], $principal);
 
         $log = NotificationLog::create([
             'user_id' => $principal->id,
@@ -494,8 +494,8 @@ class ReassignMissedProxyAttendance extends Command
             (int) $subject->proxy_teacher_id
         );
 
-        $title = 'Proxy Session Expired';
-        $message = "The proxy session for {$subject->name} has expired before attendance was marked.";
+        $title = \App\Support\Lang::t('Proxy Session Expired', [], $principal);
+        $message = \App\Support\Lang::t("The proxy session for :subject has expired before attendance was marked.", ['subject' => $subject->name], $principal);
 
         $log = NotificationLog::create([
             'user_id' => $principal->id,

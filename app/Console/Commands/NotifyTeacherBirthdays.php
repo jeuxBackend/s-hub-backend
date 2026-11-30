@@ -61,8 +61,8 @@ class NotifyTeacherBirthdays extends Command
                 if ($this->teacherNotificationAlreadySent($teacher->id, $birthdayDate)) {
                     \Log::info("Birthday wish already sent to teacher {$teacher->id} for {$birthdayDate}, skipping.");
                 } else {
-                    $teacherTitle = 'Happy Birthday!';
-                    $teacherMessage = "Happy Birthday, {$teacher->full_name}! Wishing you a wonderful day filled with joy and success.";
+                    $teacherTitle = \App\Support\Lang::t('Happy Birthday!', [], $teacher);
+                    $teacherMessage = \App\Support\Lang::t("Happy Birthday, :name! Wishing you a wonderful day filled with joy and success.", ['name' => $teacher->full_name], $teacher);
 
                     $this->storeAndSendNotification(
                         recipient: $teacher,
@@ -92,8 +92,8 @@ class NotifyTeacherBirthdays extends Command
                     if ($this->principalNotificationAlreadySent($principal->id, $teacher->id, $upcomingBirthdayDate)) {
                         \Log::info("Birthday alert already sent to principal {$principal->id} for teacher {$teacher->id} on {$upcomingBirthdayDate}, skipping.");
                     } else {
-                        $principalTitle = 'Teacher Birthday Tomorrow';
-                        $principalMessage = "{$teacher->full_name} has a birthday tomorrow.";
+                        $principalTitle = \App\Support\Lang::t('Teacher Birthday Tomorrow', [], $principal);
+                        $principalMessage = \App\Support\Lang::t(":name has a birthday tomorrow.", ['name' => $teacher->full_name], $principal);
 
                         $this->storeAndSendNotification(
                             recipient: $principal,

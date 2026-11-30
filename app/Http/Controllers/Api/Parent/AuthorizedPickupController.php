@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AuthorizedPickupResource;
 use App\Models\AuthorizedPickup;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\FirebaseNotificationService;
@@ -197,18 +198,6 @@ class AuthorizedPickupController extends Controller
         }
 
         $parentName = trim("{$parent->first_name} {$parent->last_name} {$parent->sur_name}");
-        $pickupName = $authorizedPickup->full_name ?: 'an authorized pickup contact';
-
-        $actionText = match ($action) {
-            'created' => 'added a new authorized pickup contact',
-            'updated' => 'updated an authorized pickup contact',
-            'deleted' => 'removed an authorized pickup contact',
-            'set_current' => 'changed the current authorized pickup contact',
-            default => 'updated authorized pickup details',
-        };
-
-        $title = 'Authorized Pickup Updated';
-        $message = "{$parentName} {$actionText}: {$pickupName}.";
 
         $recipients = collect();
 
@@ -227,7 +216,7 @@ class AuthorizedPickupController extends Controller
         }
 
         foreach ($recipients as $recipient) {
-            $this->sendAuthorizedPickupNotification($recipient, $parent, $authorizedPickup, $title, $message, $action);
+            $this->sendAuthorizedPickupNotification($recipient, $parent, $authorizedPickup, $parentName, $action);
         }
     }
 
@@ -235,10 +224,21 @@ class AuthorizedPickupController extends Controller
         User $recipient,
         User $parent,
         AuthorizedPickup $authorizedPickup,
-        string $title,
-        string $message,
+        string $parentName,
         string $action
     ): void {
+        $pickupName = $authorizedPickup->full_name ?: Lang::t('an authorized pickup contact', [], $recipient);
+        $replace = ['parent' => $parentName, 'pickup' => $pickupName];
+
+        $title = Lang::t('Authorized Pickup Updated', [], $recipient);
+        $message = match ($action) {
+            'created' => Lang::t(':parent added a new authorized pickup contact: :pickup.', $replace, $recipient),
+            'updated' => Lang::t(':parent updated an authorized pickup contact: :pickup.', $replace, $recipient),
+            'deleted' => Lang::t(':parent removed an authorized pickup contact: :pickup.', $replace, $recipient),
+            'set_current' => Lang::t(':parent changed the current authorized pickup contact: :pickup.', $replace, $recipient),
+            default => Lang::t(':parent updated authorized pickup details: :pickup.', $replace, $recipient),
+        };
+
         $type = 'authorized_pickup_' . $action;
 
         $notificationLog = NotificationLog::create([

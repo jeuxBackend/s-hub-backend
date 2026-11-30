@@ -36,6 +36,7 @@ class UpdateUserRequest extends FormRequest
             'sur_name' => ['nullable', 'string', 'max:100'],
             'last_name' => ['nullable', 'string', 'max:100'],
             'country' => ['nullable', 'string', 'size:2', 'alpha'],
+            'locale' => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Support\Locale::supported())],
             'nationality' => ['nullable', 'string', 'max:100'],
             'country_of_birth' => ['nullable', 'string', 'max:100'],
             'primary_language' => ['nullable', 'string', 'max:100'],

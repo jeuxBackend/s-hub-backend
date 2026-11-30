@@ -70,6 +70,7 @@ class SignupAction
             'country_of_birth'              => $data['country_of_birth'] ?? null,
             'primary_language'              => $data['primary_language'] ?? null,
             'country'                          => $data['country'] ?? null,
+            'locale'                           => \App\Support\Locale::normalize($data['locale'] ?? null),
             'state'                          => $data['state'] ?? null,
             'province'                       => $data['province'] ?? null,
             'city'                           => $data['city'] ?? null,

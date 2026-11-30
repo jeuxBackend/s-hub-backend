@@ -54,6 +54,7 @@ class AdminLoginAction
         }
 
         $this->updateFcmToken($admin, $data['fcm_token'] ?? null);
+        $this->updateLocale($admin, $data['locale'] ?? null);
         $token = $admin->createToken('admin_auth_token')->plainTextToken;
 
         if ($admin->role === AdminRole::Manager) {
@@ -92,6 +93,7 @@ class AdminLoginAction
 
         $this->validateRoleSpecific($user);
         $this->updateFcmToken($user, $data['fcm_token'] ?? null);
+        $this->updateLocale($user, $data['locale'] ?? null);
 
         $token = $user->createToken('admin_auth_token')->plainTextToken;
 
@@ -135,6 +137,14 @@ class AdminLoginAction
 
         if (!empty($relations)) {
             $user->load($relations);
+        }
+    }
+
+    private function updateLocale($model, ?string $locale): void
+    {
+        $code = \App\Support\Locale::normalize($locale);
+        if ($code) {
+            $model->update(['locale' => $code]);
         }
     }
 

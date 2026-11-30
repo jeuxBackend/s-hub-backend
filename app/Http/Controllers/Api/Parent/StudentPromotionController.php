@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\StudentPreregistrationResource;
 use App\Models\Classroom;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Models\StudentPreregistration;
 use App\Services\FirebaseNotificationService;
 use Illuminate\Http\Request;
@@ -81,7 +82,8 @@ class StudentPromotionController extends Controller
             $this->notifyPrincipal(
                 $preregistration,
                 'Promotion Approved',
-                "The promotion for {$student->full_name} has been approved by the parent.",
+                'The promotion for :student has been approved by the parent.',
+                ['student' => $student->full_name],
                 $firebaseNotificationService
             );
 
@@ -119,7 +121,8 @@ class StudentPromotionController extends Controller
             $this->notifyPrincipal(
                 $preregistration,
                 'Promotion Rejected',
-                "The promotion for {$preregistration->student->full_name} has been rejected by the parent.",
+                'The promotion for :student has been rejected by the parent.',
+                ['student' => $preregistration->student->full_name],
                 $firebaseNotificationService
             );
 
@@ -136,6 +139,7 @@ class StudentPromotionController extends Controller
         StudentPreregistration $preregistration,
         string $title,
         string $message,
+        array $replace,
         FirebaseNotificationService $firebaseNotificationService
     ): void {
         $student = $preregistration->student;
@@ -144,6 +148,9 @@ class StudentPromotionController extends Controller
         if (!$principal) {
             return;
         }
+
+        $title = Lang::t($title, [], $principal);
+        $message = Lang::t($message, $replace, $principal);
 
         NotificationLog::create([
             'user_id' => $principal->id,

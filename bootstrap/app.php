@@ -13,10 +13,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Every API request answers in the caller's language (locale param / header / saved).
+        $middleware->api(append: [\App\Http\Middleware\SetLocale::class]);
+
         $middleware->alias([
             'role'         => \App\Http\Middleware\RoleMiddleware::class,
             'otp.verified' => \App\Http\Middleware\EnsureOtpVerified::class,
             'active.user'  => \App\Http\Middleware\EnsureActiveUser::class,
+            'user.locale'  => \App\Http\Middleware\ApplyUserLocale::class,
             'subadmin.permission' => \App\Http\Middleware\CheckSubAdminPermission::class,
             'schooladmin.permission' => \App\Http\Middleware\CheckSchoolAdminPermission::class,
         ]);

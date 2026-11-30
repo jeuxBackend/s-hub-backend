@@ -73,10 +73,11 @@ Route::post('/otp/verify', VerifyOtpController::class);
 Route::post('/otp/resend', ResendOtpController::class)->middleware('throttle:otp-resend');
 Route::post('/stripe/webhook', [\App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook']);
 Route::get('/institute-types', [\App\Http\Controllers\Api\InstituteTypeController::class, 'index']);
+Route::get('/locales', [\App\Http\Controllers\Api\LocaleController::class, 'index']);
 // });
 Route::post('/logout', LogoutController::class)->middleware('auth:sanctum');
 // ==================== AUTHENTICATED ROUTES ====================
-Route::prefix('v1')->middleware(['auth:sanctum', 'active.user'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'active.user', 'user.locale'])->group(function () {
     // WebSocket Broadcasting Authentication (Sanctum protected)
     Broadcast::routes();
 
@@ -167,6 +168,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active.user'])->group(function
     });
 
     Route::put('update-profile', [UserController::class, 'updateProfile']);
+    Route::put('locale', [\App\Http\Controllers\Api\LocaleController::class, 'update']);
     Route::get('admin-settings', [\App\Http\Controllers\Api\Admin\AdminProfileController::class, 'show']);
     Route::match(['put', 'patch', 'post'], 'admin-settings', [\App\Http\Controllers\Api\Admin\AdminProfileController::class, 'update']);
     // Route::patch('users/{user}/notifications/toggle', [UserController::class, 'toggleNotification']);

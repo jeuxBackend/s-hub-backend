@@ -5,6 +5,7 @@ namespace App\Actions\Parent;
 use App\Models\User;
 use App\Models\StudentInvoice;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Events\NewNotificationEvent;
 use App\Services\FirebaseNotificationService;
 use Illuminate\Support\Facades\Log;
@@ -75,18 +76,15 @@ class NotifyUnpaidFeeParentsAction
                 ->where('role', 'parent')
                 ->get();
 
-            $defaultTitle = 'Tuition Fee Payment Reminder';
-            $defaultMessage = 'This is a reminder to pay your outstanding tuition fees. Please complete your payment at your earliest convenience.';
-
-            $notificationTitle = $title ?? $defaultTitle;
-            $notificationMessage = $message ?? $defaultMessage;
-
             $notified = 0;
             $failed = 0;
             $results = [];
 
             foreach ($parents as $parent) {
                 try {
+                    $notificationTitle = $title ?? Lang::t('Tuition Fee Payment Reminder', [], $parent);
+                    $notificationMessage = $message ?? Lang::t('This is a reminder to pay your outstanding tuition fees. Please complete your payment at your earliest convenience.', [], $parent);
+
                     // Get parent's unpaid invoices summary
                     $parentInvoices = $unpaidInvoices->filter(function ($invoice) use ($parent) {
                         return $invoice->student->guardian_id === $parent->id;

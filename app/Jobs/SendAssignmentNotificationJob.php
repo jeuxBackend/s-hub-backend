@@ -73,8 +73,12 @@ class SendAssignmentNotificationJob implements ShouldQueue
         try {
             $firebaseService = new FirebaseNotificationService();
 
-            $title = "New Assignment";
-            $body = "A new assignment '{$this->assignment->title}' has been assigned to your child {$student->full_name} in {$this->assignment->subject->name}";
+            $title = \App\Support\Lang::t("New Assignment", [], $parent);
+            $body = \App\Support\Lang::t("A new assignment ':assignment' has been assigned to your child :student in :subject", [
+                'assignment' => $this->assignment->title,
+                'student' => $student->full_name,
+                'subject' => $this->assignment->subject->name,
+            ], $parent);
 
             $data = [
                 'type' => 'assignment_created',
@@ -104,8 +108,12 @@ class SendAssignmentNotificationJob implements ShouldQueue
         NotificationLog::create([
             'user_id' => $parent->id,
             'student_id' => $student->id,
-            'title' => 'New Assignment',
-            'message' => "A new assignment '{$this->assignment->title}' has been assigned to your child {$student->full_name} in {$this->assignment->subject->name}",
+            'title' => \App\Support\Lang::t("New Assignment", [], $parent),
+            'message' => \App\Support\Lang::t("A new assignment ':assignment' has been assigned to your child :student in :subject", [
+                'assignment' => $this->assignment->title,
+                'student' => $student->full_name,
+                'subject' => $this->assignment->subject->name,
+            ], $parent),
             'type' => 'assignment_created',
             'data' => json_encode([
                 'assignment_id' => $this->assignment->id,

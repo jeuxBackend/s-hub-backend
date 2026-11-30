@@ -16,7 +16,7 @@ class Handler extends ExceptionHandler
             if ($e instanceof ValidationException) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Validation failed',
+                    'message' => __('Validation failed'),
                     'errors'  => $e->errors(),
                 ], 422);
             }
@@ -24,13 +24,13 @@ class Handler extends ExceptionHandler
             if ($e instanceof AuthorizationException) {
                 return response()->json([
                     'success' => false,
-                    'message' => $e->getMessage(),
+                    'message' => __($e->getMessage()),
                 ], 403);
             }
 
             return response()->json([
                 'success' => false,
-                'message' => config('app.debug') ? $e->getMessage() : 'Server Error',
+                'message' => config('app.debug') ? $e->getMessage() : __('Server Error'),
             ], 500);
         }
 

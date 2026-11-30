@@ -18,7 +18,7 @@ trait ResponsesTrait
     {
         return response()->json([
             'success' => true,
-            'message' => $message,
+            'message' => __($message),
             'data' => $data,
         ], $code);
     }
@@ -27,7 +27,7 @@ trait ResponsesTrait
     {
         return response()->json([
             'success' => false,
-            'message' => $message,
+            'message' => __($message),
             'errors' => $errors,
         ], $code);
     }
@@ -41,7 +41,7 @@ trait ResponsesTrait
     {
         return response()->json([
             'success' => true,
-            'message' => $message,
+            'message' => __($message),
             'data' => $resource,
             'meta' => array_merge([
                 'pagination' => $this->getPaginationMeta($resource->resource)

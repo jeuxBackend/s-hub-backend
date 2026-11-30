@@ -7,6 +7,7 @@ use App\Actions\Teacher\FindFreeTeachersAction;
 use App\Actions\Teacher\NotifyFreeTeachersAction;
 use App\Models\Subject;
 use App\Models\NotificationLog;
+use App\Support\Lang;
 use App\Models\User;
 use App\Support\TimetableEntryResolver;
 use Illuminate\Http\Request;
@@ -44,15 +45,7 @@ class FreePeriodTeacherController extends Controller
 
 
 
-            if (!empty($lecture->classroom->in_charge_id)) {
-                $request->merge([
-                    'message' => "You have assigned {$lecture->name} in {$lecture->classroom->name} and marks student attendance also."
-                ]);
-            } else {
-                $request->merge([
-                    'message' => "You have assigned {$lecture->name} in {$lecture->classroom->name}."
-                ]);
-            }
+            $lectureHasInCharge = !empty($lecture->classroom->in_charge_id);
 
             if (!$lecture) {
                 return $this->errorResponse('Lecture not found in your institution.', 404);
@@ -113,8 +106,10 @@ class FreePeriodTeacherController extends Controller
             ]);
 
             // Create in-app notification for the proxy teacher
-            $notificationTitle = 'Proxy Class Assignment';
-            $notificationMessage = $request->message ?? "You have been assigned as a proxy teacher for {$lecture->name} from {$entryStart->format('g:i a')} to {$entryEnd->format('g:i a')}.";
+            $notificationTitle = Lang::t('Proxy Class Assignment', [], $teacher);
+            $notificationMessage = $lectureHasInCharge
+                ? Lang::t('You have assigned :lecture in :class and marks student attendance also.', ['lecture' => $lecture->name, 'class' => $lecture->classroom->name], $teacher)
+                : Lang::t('You have assigned :lecture in :class.', ['lecture' => $lecture->name, 'class' => $lecture->classroom->name], $teacher);
             $proxyNotification = \App\Models\NotificationLog::create([
                 'user_id' => $teacher->id,
                 'type' => 'proxy_class_assignment',

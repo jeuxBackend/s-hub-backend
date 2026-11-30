@@ -68,12 +68,13 @@ class AutoSignOutTeachers extends Command
                 'checkout_type' => 'auto',
             ]);
 
-            $message = "You were automatically signed out of {$subject->name} because class time ended.";
+            $message = \App\Support\Lang::t("You were automatically signed out of :subject because class time ended.", ['subject' => $subject->name], $teacher);
+            $title = \App\Support\Lang::t("Signed Out of Class", [], $teacher);
 
             NotificationLog::create([
                 'user_id' => $teacher->id,
                 'type' => 'teacher_auto_signout',
-                'title' => 'Signed Out of Class',
+                'title' => $title,
                 'message' => $message,
                 'is_read' => false,
                 'meta' => [
@@ -87,7 +88,7 @@ class AutoSignOutTeachers extends Command
             if ($teacher->notifications_enabled && $teacher->fcm_token) {
                 $firebaseNotificationService->sendToToken(
                     $teacher->fcm_token,
-                    'Signed Out of Class',
+                    $title,
                     $message,
                     [
                         'type' => 'teacher_auto_signout',

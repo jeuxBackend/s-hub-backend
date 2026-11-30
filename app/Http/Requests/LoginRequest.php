@@ -19,6 +19,7 @@ class LoginRequest extends FormRequest
             'institution_id' => ['nullable', 'string'], // required only for parents (handled in action)
             'device_id' => ['nullable', 'string'],
             'fcm_token' => ['nullable', 'string'],
+            'locale' => ['nullable', 'string'],
             'timezone' => ['nullable', 'string'],
         ];
     }

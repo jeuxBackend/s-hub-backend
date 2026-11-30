@@ -28,6 +28,7 @@ class AdminResource extends JsonResource
             'status' => $this->status,
             'region' => $this->region,
             'country' => $this->country,
+            'locale' => $this->locale,
             'state' => $this->state,
             'province' => $this->province,
             'city' => $this->city,
