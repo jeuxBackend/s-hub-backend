@@ -225,7 +225,7 @@ class NotifyPrincipalLateTeacher extends Command
                 $recipient->fcm_token,
                 $title,
                 $message,
-                array_map(static fn($value) => (string) $value, $meta)
+                array_merge(array_map(static fn($value) => (string) $value, $meta), ['type' => $type])
             );
 
             if ($sent) {

@@ -23,13 +23,18 @@ trait ResponsesTrait
         ], $code);
     }
 
-    protected function errorResponse(string $message = 'Something went wrong', int $code = 400, ?array $errors = null): JsonResponse
+    /**
+     * $errorCode is a fixed, never-translated identifier (e.g. "proxy_session_expired") the apps can
+     * branch on. It is only added to the response when given, so existing responses are unchanged.
+     */
+    protected function errorResponse(string $message = 'Something went wrong', int $code = 400, ?array $errors = null, ?string $errorCode = null): JsonResponse
     {
-        return response()->json([
+        return response()->json(array_filter([
             'success' => false,
             'message' => __($message),
             'errors' => $errors,
-        ], $code);
+            'error_code' => $errorCode,
+        ], fn ($value, $key) => $key !== 'error_code' || $value !== null, ARRAY_FILTER_USE_BOTH), $code);
     }
 
     protected function validationErrorResponse(array $errors, string $message = 'Validation failed'): JsonResponse

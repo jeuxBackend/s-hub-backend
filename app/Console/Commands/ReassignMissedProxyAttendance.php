@@ -258,6 +258,7 @@ class ReassignMissedProxyAttendance extends Command
                     'previous_proxy_teacher_id' => (string) $currentProxyTeacherId,
                     'previous_proxy_teacher_name' => $currentProxyTeacher->full_name,
                     'attendance_request_key' => $attendanceRequestKey,
+                    'mark_student_attendance' => false,
                 ],
                 // store sent_at using the proxy teacher's timezone (fallback to app timezone)
                 'sent_at' => now($nextProxyTeacher->timezone ?? config('app.timezone')),
@@ -274,7 +275,9 @@ class ReassignMissedProxyAttendance extends Command
                         'type' => 'proxy_class_assignment',
                         'subject_id' => (string) $subject->id,
                         'subject_name' => $subject->name,
+                        'classroom_id' => (string) $subject->classroom_id,
                         'classroom_name' => $subject->classroom?->name ?? 'N/A',
+                        'mark_student_attendance' => 'false',
                     ]
                 );
             }

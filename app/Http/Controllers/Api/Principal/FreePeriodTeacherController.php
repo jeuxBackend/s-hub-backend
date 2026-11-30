@@ -130,6 +130,8 @@ class FreePeriodTeacherController extends Controller
                     'original_teacher_name' => $originalTeacher?->full_name ?? 'N/A',
                     'timetable_entry_id' => (string) $entry->id,
                     'attendance_request_key' => $attendanceRequestKey,
+                    // The app opens "mark student attendance" from this flag, never from the (translated) text.
+                    'mark_student_attendance' => $lectureHasInCharge,
                 ],
                 'sent_at' => now(),
             ]);
@@ -163,7 +165,9 @@ class FreePeriodTeacherController extends Controller
                             'type' => 'proxy_class_assignment',
                             'subject_id' => (string) $lecture->id,
                             'subject_name' => $lecture->name,
+                            'classroom_id' => (string) $lecture->classroom_id,
                             'classroom_name' => $lecture->classroom?->name ?? 'N/A',
+                            'mark_student_attendance' => $lectureHasInCharge ? 'true' : 'false',
                         ]
                     );
 
@@ -385,7 +389,9 @@ class FreePeriodTeacherController extends Controller
                 if ($minutesRemaining <= 15) {
                     return $this->errorResponse(
                         'Proxy session has expired. Only 15 minutes or less remaining.',
-                        403
+                        403,
+                        null,
+                        'proxy_session_expired'
                     );
                 }
             }

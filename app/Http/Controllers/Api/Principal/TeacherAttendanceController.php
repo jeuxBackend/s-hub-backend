@@ -104,7 +104,8 @@ class TeacherAttendanceController extends Controller
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => 'Notification Expired ! ',
+                        'message' => __('Notification Expired'),
+                        'error_code' => 'notification_expired',
                         'data' => [
                             'time_range' => [
                                 'start_time' => $request->start_time,
