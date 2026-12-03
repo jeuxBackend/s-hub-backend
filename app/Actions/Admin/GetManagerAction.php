@@ -11,16 +11,33 @@ class GetManagerAction
 {
     public function handle(array $data = [])
     {
+        $scopeIds = array_key_exists('institution_ids', $data) ? $data['institution_ids'] : null;
+
         $query = Admin::select(['id', 'first_name', 'last_name', 'sure_name', 'email', 'phone_number', 'role', 'status', 'country', 'state', 'province', 'city', 'profile_image'])
             ->where('role', AdminRole::Manager)
             ->withCount([
-                'institutions as total_schools',
-                'students as total_student',
-                'users as total_teachers' => function ($query) {
-                    $query->where('role', UserRole::Teacher->value);
+                // Counts only include schools the caller may see (country admin / assigned schools).
+                'institutions as total_schools' => function ($query) use ($scopeIds) {
+                    if ($scopeIds !== null) {
+                        $query->whereIn('institutions.id', $scopeIds);
+                    }
                 },
-                'users as total_school_sub_admin' => function ($query) {
+                'students as total_student' => function ($query) use ($scopeIds) {
+                    if ($scopeIds !== null) {
+                        $query->whereIn('students.institution_id', $scopeIds);
+                    }
+                },
+                'users as total_teachers' => function ($query) use ($scopeIds) {
+                    $query->where('role', UserRole::Teacher->value);
+                    if ($scopeIds !== null) {
+                        $query->whereIn('users.institution_id', $scopeIds);
+                    }
+                },
+                'users as total_school_sub_admin' => function ($query) use ($scopeIds) {
                     $query->where('role', UserRole::SchoolAdmin->value);
+                    if ($scopeIds !== null) {
+                        $query->whereIn('users.institution_id', $scopeIds);
+                    }
                 }
             ]);
 

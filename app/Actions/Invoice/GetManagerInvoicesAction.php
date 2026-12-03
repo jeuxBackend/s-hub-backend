@@ -20,13 +20,7 @@ class GetManagerInvoicesAction
             $query->where('status', $data['status']);
         }
         if (array_key_exists('institution_ids', $data) && $data['institution_ids'] !== null) {
-            $ids = $data['institution_ids'];
-            $query->where(function ($q) use ($ids) {
-                $q->whereIn('institution_id', $ids)
-                    ->orWhereHas('manager.institutions', function ($mq) use ($ids) {
-                        $mq->whereIn('id', $ids);
-                    });
-            });
+            $query->inScope($data['institution_ids']);
         }
 
         return $query->paginate($data['per_page'] ?? 20);

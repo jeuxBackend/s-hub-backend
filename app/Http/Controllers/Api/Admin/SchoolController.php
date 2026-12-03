@@ -126,6 +126,10 @@ class SchoolController extends Controller
             $data['subadmin_id'] = auth()->user()->parent_id;
         }
 
+        if ($error = $this->countryGuard($data, null)) {
+            return $error;
+        }
+
         $school = $this->createSchoolAction->handle($data);
         return $this->successResponse($school, 'School created successfully', 201);
     }
@@ -204,6 +208,10 @@ class SchoolController extends Controller
             'school_logo' => 'sometimes|nullable|image|max:5120',
         ]);
 
+        if ($error = $this->countryGuard($data, \App\Models\Institution::findOrFail($id))) {
+            return $error;
+        }
+
         $school = $this->updateSchoolAction->handle($data, $id);
         return $this->successResponse($school, 'School updated successfully');
     }
@@ -258,5 +266,39 @@ class SchoolController extends Controller
         if ($ids !== null && !in_array((int) $institutionId, $ids, true)) {
             abort(404);
         }
+    }
+
+    /**
+     * A country admin (and their sub-sub-admins) can only add or move schools inside their own
+     * country, and a school assigned to a sub-admin must be in that sub-admin's country.
+     * $school is the existing school on update, null on create.
+     */
+    private function countryGuard(array &$data, ?\App\Models\Institution $school): ?\Illuminate\Http\JsonResponse
+    {
+        $actor = auth()->user();
+
+        if (in_array($actor->role, [\App\Enums\AdminRole::SubAdmin, \App\Enums\AdminRole::SubSubAdmin], true)) {
+            $own = strtoupper(trim((string) $actor->scopeAdmin()->country));
+
+            if ($own !== '') {
+                if (!empty($data['country']) && strtoupper($data['country']) !== $own) {
+                    return $this->errorResponse('You can only manage schools in your own country.', 403);
+                }
+
+                if ($school === null) {
+                    $data['country'] = $own;
+                }
+            }
+        }
+
+        $country = strtoupper(trim((string) (array_key_exists('country', $data) ? $data['country'] : $school?->country)));
+        $subAdminId = array_key_exists('subadmin_id', $data) ? $data['subadmin_id'] : $school?->subadmin_id;
+        $subAdminCountry = $subAdminId ? strtoupper(trim((string) \App\Models\Admin::find($subAdminId)?->country)) : '';
+
+        if ($subAdminCountry !== '' && $subAdminCountry !== $country) {
+            return $this->errorResponse("The school must be in the sub-admin's country.", 422);
+        }
+
+        return null;
     }
 }

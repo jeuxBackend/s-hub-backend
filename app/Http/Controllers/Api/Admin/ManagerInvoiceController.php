@@ -55,6 +55,19 @@ class ManagerInvoiceController extends Controller
             'status' => 'nullable|in:pending,pending_confirmation,paid,overdue',
         ]);
 
+        // A scoped admin (e.g. country admin) can only invoice managers / schools in their scope.
+        $ids = auth()->user()->assignedInstitutionIds();
+        if ($ids !== null) {
+            $managerSchools = \App\Models\Institution::where('manager_id', $data['manager_id']);
+            $inScope = !empty($data['institution_id'])
+                ? in_array((int) $data['institution_id'], $ids, true)
+                : ((clone $managerSchools)->whereIn('id', $ids)->exists() && !(clone $managerSchools)->whereNotIn('id', $ids)->exists());
+
+            if (!$inScope) {
+                return $this->errorResponse('You do not manage this institution.', 403);
+            }
+        }
+
         $data['created_by'] = auth()->id();
 
         $invoice = $this->createInvoiceAction->handle($data);
@@ -69,15 +82,7 @@ class ManagerInvoiceController extends Controller
     {
         $invoice = ManagerInvoice::with(['manager', 'creator', 'institution'])->findOrFail($id);
 
-        $ids = auth()->user()->assignedInstitutionIds();
-        if ($ids !== null) {
-            $inScope = ($invoice->institution_id !== null && in_array($invoice->institution_id, $ids, true))
-                || $invoice->manager->institutions()->whereIn('id', $ids)->exists();
-
-            if (!$inScope) {
-                abort(404);
-            }
-        }
+        $this->assertInvoiceInScope($invoice);
 
         return $this->successResponse($invoice);
     }
@@ -95,6 +100,8 @@ class ManagerInvoiceController extends Controller
             'status' => 'sometimes|in:pending,pending_confirmation,paid,overdue',
         ]);
 
+        $this->assertInvoiceInScope(ManagerInvoice::findOrFail($id));
+
         $invoice = $this->updateInvoiceAction->handle($data, $id);
 
         return $this->successResponse($invoice, 'Invoice updated successfully');
@@ -105,6 +112,8 @@ class ManagerInvoiceController extends Controller
      */
     public function destroy(string $id)
     {
+        $this->assertInvoiceInScope(ManagerInvoice::findOrFail($id));
+
         $this->deleteInvoiceAction->handle($id);
 
         return $this->successResponse(null, 'Invoice deleted successfully');
@@ -115,6 +124,8 @@ class ManagerInvoiceController extends Controller
      */
     public function confirm(string $id)
     {
+        $this->assertInvoiceInScope(ManagerInvoice::findOrFail($id));
+
         try {
             $invoice = $this->confirmPaymentAction->handle($id, auth()->id());
             return $this->successResponse(
@@ -123,6 +134,16 @@ class ManagerInvoiceController extends Controller
             );
         } catch (ValidationException $e) {
             return $this->errorResponse(collect($e->errors())->flatten()->first(), 422);
+        }
+    }
+
+    /**
+     * 404 when the invoice belongs to a manager / school outside the caller's scope.
+     */
+    private function assertInvoiceInScope(ManagerInvoice $invoice): void
+    {
+        if (!$invoice->isInScope(auth()->user()->assignedInstitutionIds())) {
+            abort(404);
         }
     }
 }

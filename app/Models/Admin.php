@@ -172,17 +172,23 @@ class Admin extends Authenticatable
             return null;
         }
 
-        $ids = $this->assignedSchools()->pluck('id')->all();
+        $assigned = $this->assignedSchools()->pluck('id')->all();
 
-        if (!empty($ids)) {
-            return $ids;
+        // A country admin sees ONLY schools registered in their country. Schools
+        // assigned to them can narrow that down further, never widen it.
+        if (!empty(trim((string) $this->country))) {
+            $schools = Institution::whereRaw('LOWER(TRIM(country)) = ?', [strtolower(trim($this->country))]);
+
+            if (!empty($assigned)) {
+                $schools->whereIn('id', $assigned);
+            }
+
+            return $schools->pluck('id')->all();
         }
 
-        if ($this->country) {
-            return Institution::where('country', $this->country)->pluck('id')->all();
-        }
-
-        return null;
+        // No country: exactly the assigned schools. A sub-admin with neither a country
+        // nor assigned schools sees nothing (it used to see every school).
+        return $assigned;
     }
 
     /**

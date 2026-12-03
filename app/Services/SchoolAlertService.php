@@ -787,9 +787,10 @@ class SchoolAlertService
 
             $institution = Institution::findOrFail($institutionId);
 
-            // Sub-managers and sub-sub-admins may only raise alerts for their own schools.
+            // Scoped admin accounts (sub-admins incl. country admins, sub-managers, sub-sub-admins)
+            // may only raise alerts for schools inside their scope.
             if (
-                in_array($actor->role?->value ?? $actor->role, ['sub_manager', 'sub_sub_admin'], true)
+                in_array($actor->role?->value ?? $actor->role, ['sub_admin', 'sub_manager', 'sub_sub_admin'], true)
                 && !$this->adminCanAccessInstitution($actor, (int) $institution->id)
             ) {
                 abort(403, 'This institution does not belong to your schools.');

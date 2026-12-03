@@ -65,6 +65,8 @@ class SubAdminController extends Controller
             unset($data['country']);
         }
 
+        $this->assertValidScope($data['country'] ?? null, $data['school_ids'] ?? []);
+
         $subAdmin = $this->createSubAdminAction->handle($data);
         return $this->successResponse($subAdmin, 'Sub admin created successfully', 201);
     }
@@ -105,6 +107,12 @@ class SubAdminController extends Controller
             unset($data['country']);
         }
 
+        $current = Admin::where('role', AdminRole::SubAdmin)->findOrFail($id);
+        $this->assertValidScope(
+            array_key_exists('country', $data) ? $data['country'] : $current->country,
+            array_key_exists('school_ids', $data) ? ($data['school_ids'] ?? []) : $current->assignedSchools()->pluck('id')->all()
+        );
+
         $subAdmin = $this->updateSubAdminAction->handle($data, $id);
         return $this->successResponse($subAdmin, 'Sub admin updated successfully');
     }
@@ -113,5 +121,32 @@ class SubAdminController extends Controller
     {
         $this->deleteSubAdminAction->handle($id);
         return $this->successResponse(null, 'Sub admin deleted successfully');
+    }
+
+    /**
+     * A sub-admin must be limited to something (a country and/or assigned schools),
+     * and assigned schools must be in the sub-admin's country when it has one.
+     */
+    private function assertValidScope(?string $country, array $schoolIds): void
+    {
+        $country = strtoupper(trim((string) $country));
+
+        if ($country === '' && empty($schoolIds)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'country' => ['A sub-admin needs a country or at least one assigned school.'],
+            ]);
+        }
+
+        if ($country !== '' && !empty($schoolIds)) {
+            $outside = \App\Models\Institution::whereIn('id', $schoolIds)
+                ->whereRaw('LOWER(TRIM(COALESCE(country, \'\'))) != ?', [strtolower($country)])
+                ->exists();
+
+            if ($outside) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'school_ids' => ["Schools outside the sub-admin's country cannot be assigned."],
+                ]);
+            }
+        }
     }
 }
