@@ -53,7 +53,24 @@ class ManagerController extends Controller
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
+        $actor = auth()->user();
+        if (in_array($actor->role, [\App\Enums\AdminRole::SubAdmin, \App\Enums\AdminRole::SubSubAdmin], true)) {
+            // Remember who created it so they can see and manage it, and keep it in their country.
+            $owner = $actor->scopeAdmin();
+            $data['created_by'] = $owner->id;
+
+            $own = strtoupper(trim((string) $owner->country));
+            if ($own !== '') {
+                if (!empty($data['country']) && strtoupper($data['country']) !== $own) {
+                    return $this->errorResponse('You can only manage managers in your own country.', 403);
+                }
+                $data['country'] = $own;
+            }
+        }
+
         $manager = $this->createManagerAction->handle($data);
+        \App\Actions\Admin\Dashboard\AdminDashboardAction::refresh();
+
         return $this->successResponse($manager, 'Manager created successfully', 201);
     }
 
@@ -68,9 +85,12 @@ class ManagerController extends Controller
     {
         // Uniqueness is only checked when the email is actually being changed, so saving a
         // manager with their current email never fails (even if a user shares that email).
+        $current = Admin::where('role', \App\Enums\AdminRole::Manager)->findOrFail($id);
+        $this->assertInScope($current);
+
         $emailRules = ['sometimes', 'email'];
 
-        if (strcasecmp((string) $request->input('email'), (string) Admin::findOrFail($id)->email) !== 0) {
+        if (strcasecmp((string) $request->input('email'), (string) $current->email) !== 0) {
             $emailRules[] = Rule::unique('admins', 'email')->ignore($id);
             $emailRules[] = Rule::unique('users', 'email');
         }
@@ -92,13 +112,27 @@ class ManagerController extends Controller
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
+        $actor = auth()->user();
+        if (in_array($actor->role, [\App\Enums\AdminRole::SubAdmin, \App\Enums\AdminRole::SubSubAdmin], true)) {
+            $own = strtoupper(trim((string) $actor->scopeAdmin()->country));
+            if ($own !== '' && !empty($data['country']) && strtoupper($data['country']) !== $own) {
+                return $this->errorResponse('You can only manage managers in your own country.', 403);
+            }
+        }
+
         $manager = $this->updateManagerAction->handle($data, $id);
+        \App\Actions\Admin\Dashboard\AdminDashboardAction::refresh();
+
         return $this->successResponse($manager, 'Manager updated successfully');
     }
 
     public function destroy($id)
     {
+        $this->assertInScope(Admin::where('role', \App\Enums\AdminRole::Manager)->findOrFail($id));
+
         $this->deleteManagerAction->handle($id);
+        \App\Actions\Admin\Dashboard\AdminDashboardAction::refresh();
+
         return $this->successResponse(null, 'Manager deleted successfully');
     }
 
@@ -118,9 +152,11 @@ class ManagerController extends Controller
      */
     private function assertInScope(Admin $manager): void
     {
-        $ids = auth()->user()->assignedInstitutionIds();
+        if (auth()->user()->assignedInstitutionIds() === null) {
+            return;
+        }
 
-        if ($ids !== null && !$manager->institutions()->whereIn('id', $ids)->exists()) {
+        if (!Admin::whereKey($manager->id)->managersVisibleTo(auth()->user())->exists()) {
             abort(404);
         }
     }

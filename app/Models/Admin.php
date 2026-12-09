@@ -29,6 +29,7 @@ class Admin extends Authenticatable
         'role',
         'manager_id',
         'parent_id',
+        'created_by',
         'locale',
         'status',
         'permissions',
@@ -205,6 +206,32 @@ class Admin extends Authenticatable
     public function subSubAdmins()
     {
         return $this->hasMany(self::class, 'parent_id')->where('role', \App\Enums\AdminRole::SubSubAdmin->value);
+    }
+
+    /**
+     * Managers a scoped admin (country admin / assigned schools) may see: managers that own a
+     * school in scope, managers registered in the admin's country, and managers the admin
+     * (or their sub-admin) created. Unrestricted callers see every manager.
+     */
+    public function scopeManagersVisibleTo($query, self $viewer)
+    {
+        $ids = $viewer->assignedInstitutionIds();
+
+        if ($ids === null) {
+            return $query;
+        }
+
+        $owner = $viewer->scopeAdmin();
+        $country = strtolower(trim((string) $owner->country));
+
+        return $query->where(function ($w) use ($ids, $owner, $country) {
+            $w->whereHas('institutions', fn ($i) => $i->whereIn('institutions.id', $ids))
+                ->orWhere('created_by', $owner->id);
+
+            if ($country !== '') {
+                $w->orWhereRaw('LOWER(TRIM(country)) = ?', [$country]);
+            }
+        });
     }
 
     public function isSubSubAdmin(): bool

@@ -526,6 +526,7 @@
  "You are too far from the institution to sign out. You must be within 300 meters.": "Vous êtes trop éloigné de l'établissement pour vous déconnecter. Vous devez être à moins de 300 mètres.",
  "You can manage files only for classes assigned to you through the rota system.": "Vous ne pouvez gérer les fichiers que pour les classes qui vous sont affectées via le système de rotation.",
  "You can only initiate alerts for your own institution.": "Vous ne pouvez déclencher des alertes que pour votre propre établissement.",
+ "You can only manage managers in your own country.": "Vous ne pouvez gérer que les gestionnaires de votre propre pays.",
  "You can only manage schools in your own country.": "Vous ne pouvez gérer que les établissements de votre propre pays.",
  "You can only mark attendance during the scheduled time for this class.": "Vous ne pouvez enregistrer la présence que pendant l'horaire prévu pour cette classe.",
  "You can only modify users within your own institution.": "Vous ne pouvez modifier que les utilisateurs de votre propre établissement.",

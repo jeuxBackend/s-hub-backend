@@ -526,6 +526,7 @@
  "You are too far from the institution to sign out. You must be within 300 meters.": "Βρίσκεστε πολύ μακριά από το ίδρυμα για να αποχωρήσετε. Πρέπει να βρίσκεστε σε απόσταση έως 300 μέτρων.",
  "You can manage files only for classes assigned to you through the rota system.": "Μπορείτε να διαχειρίζεστε αρχεία μόνο για τις τάξεις που σας έχουν ανατεθεί μέσω του συστήματος εναλλαγής (rota).",
  "You can only initiate alerts for your own institution.": "Μπορείτε να ενεργοποιείτε ειδοποιήσεις μόνο για το δικό σας ίδρυμα.",
+ "You can only manage managers in your own country.": "Μπορείτε να διαχειρίζεστε μόνο διαχειριστές της δικής σας χώρας.",
  "You can only manage schools in your own country.": "Μπορείτε να διαχειρίζεστε μόνο σχολεία της δικής σας χώρας.",
  "You can only mark attendance during the scheduled time for this class.": "Μπορείτε να καταγράψετε παρουσία μόνο κατά την προγραμματισμένη ώρα αυτής της τάξης.",
  "You can only modify users within your own institution.": "Μπορείτε να τροποποιήσετε χρήστες μόνο εντός του δικού σας ιδρύματος.",

@@ -20,9 +20,21 @@ class AdminDashboardAction
      * (a restricted sub-admin's assigned schools), or platform-wide when
      * null (admin, manager, or an unrestricted sub-admin).
      */
+    /**
+     * Drop cached dashboard numbers (call after managers are created, changed or deleted).
+     */
+    public static function refresh(): void
+    {
+        Cache::forever('admin_dashboard_version', microtime(true));
+    }
+
     public function handle(?array $institutionIds = null): array
     {
-        $cacheKey = 'admin_dashboard_stats_' . ($institutionIds === null ? 'all' : md5(implode(',', $institutionIds)));
+        // The key follows who is looking (scope owner + country), not just the school list, and a
+        // version that is bumped whenever managers change, so new managers show up at once.
+        $viewer = auth()->user()?->scopeAdmin();
+        $cacheKey = 'admin_dashboard_stats_v' . Cache::get('admin_dashboard_version', 0) . '_'
+            . ($institutionIds === null ? 'all' : md5(implode(',', $institutionIds) . '|' . ($viewer?->id) . '|' . strtolower((string) $viewer?->country)));
 
         return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($institutionIds) {
             $asOfLastMonth = now()->subMonth();
@@ -41,7 +53,7 @@ class AdminDashboardAction
                 $principalQuery->whereIn('institution_id', $institutionIds);
                 $studentQuery->whereIn('institution_id', $institutionIds);
                 $institutionQuery->whereIn('id', $institutionIds);
-                $managerQuery->whereHas('institutions', fn($q) => $q->whereIn('id', $institutionIds));
+                $managerQuery->managersVisibleTo(auth()->user());
 
                 $user = auth()->user()?->scopeAdmin();
                 $subAdminQuery->where(function ($q) use ($institutionIds, $user) {

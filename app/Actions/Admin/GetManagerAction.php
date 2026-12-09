@@ -71,9 +71,7 @@ class GetManagerAction
             $query->where('status', $isActive ? 'active' : 'inactive');
         }
         if (array_key_exists('institution_ids', $data) && $data['institution_ids'] !== null) {
-            $query->whereHas('institutions', function ($q) use ($data) {
-                $q->whereIn('id', $data['institution_ids']);
-            });
+            $query->managersVisibleTo(auth()->user());
         }
 
         \App\Support\LocationFilter::apply($query, $data);
