@@ -65,6 +65,11 @@ class SubAdminController extends Controller
             unset($data['country']);
         }
 
+        // A country admin runs their country on their own: with no permissions given they get all of them.
+        if ((!array_key_exists('permissions', $data) || $data['permissions'] === null) && trim((string) ($data['country'] ?? '')) !== '') {
+            $data['permissions'] = \App\Enums\SubAdminPermission::values();
+        }
+
         $this->assertValidScope($data['country'] ?? null, $data['school_ids'] ?? []);
 
         $subAdmin = $this->createSubAdminAction->handle($data);

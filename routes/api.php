@@ -331,6 +331,14 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active.user', 'user.locale'])-
 
         Route::get('dashboard', [ActivityControler::class, 'dashboard'])->middleware('subadmin.permission:Dashboard');
 
+        // Approvals belong to the country admin (sub_admin) and the super admin, not to sub-sub-admins.
+        Route::middleware('role:admin,sub_admin')->group(function () {
+            Route::patch('managers/{id}/approve', [ManagerController::class, 'approve'])->middleware('subadmin.permission:Managers');
+            Route::patch('managers/{id}/reject', [ManagerController::class, 'reject'])->middleware('subadmin.permission:Managers');
+            Route::patch('schools/{id}/approve', [SchoolController::class, 'approve'])->middleware('subadmin.permission:School_Requests');
+            Route::patch('schools/{id}/reject', [SchoolController::class, 'reject'])->middleware('subadmin.permission:School_Requests');
+        });
+
         Route::apiResource('managers', ManagerController::class)->middleware('subadmin.permission:Managers');
         Route::get('managers/{id}/schools', [ManagerController::class, 'getManagerSchools'])->middleware('subadmin.permission:Managers');
 
@@ -345,8 +353,6 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active.user', 'user.locale'])-
         Route::get('schools/names', [SchoolController::class, 'names'])->middleware('subadmin.permission:Schools,Teachers,Students');
         Route::get('schools/pending', [SchoolController::class, 'pending'])->middleware('subadmin.permission:School_Requests');
         Route::apiResource('schools', SchoolController::class)->only(['index', 'show', 'store', 'update', 'destroy'])->middleware('subadmin.permission:Schools');
-        Route::patch('schools/{id}/approve', [SchoolController::class, 'approve'])->middleware('subadmin.permission:School_Requests');
-        Route::patch('schools/{id}/reject', [SchoolController::class, 'reject'])->middleware('subadmin.permission:School_Requests');
         Route::apiResource('teachers', AdminTeacherController::class)->only(['index', 'show', 'store', 'update', 'destroy'])->middleware('subadmin.permission:Teachers');
         // Must come before the apiResource below, else {student} would swallow "search".
         Route::get('students/search', [AdminStudentController::class, 'search'])->middleware('subadmin.permission:Students');

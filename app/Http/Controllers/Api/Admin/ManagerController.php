@@ -59,6 +59,12 @@ class ManagerController extends Controller
             $owner = $actor->scopeAdmin();
             $data['created_by'] = $owner->id;
 
+            // Only the country admin (or the super admin) can approve a manager: one added by a
+            // sub-sub-admin waits as "pending" and cannot sign in until it is approved.
+            if ($actor->role === \App\Enums\AdminRole::SubSubAdmin) {
+                $data['status'] = 'pending';
+            }
+
             $own = strtoupper(trim((string) $owner->country));
             if ($own !== '') {
                 if (!empty($data['country']) && strtoupper($data['country']) !== $own) {
@@ -70,6 +76,10 @@ class ManagerController extends Controller
 
         $manager = $this->createManagerAction->handle($data);
         \App\Actions\Admin\Dashboard\AdminDashboardAction::refresh();
+
+        if (($data['status'] ?? null) === 'pending') {
+            app(\App\Services\AdminNotificationService::class)->managerAwaitingApproval($manager, $actor->scopeAdmin());
+        }
 
         return $this->successResponse($manager, 'Manager created successfully', 201);
     }
@@ -120,6 +130,11 @@ class ManagerController extends Controller
             }
         }
 
+        // A pending manager can only be activated through approve (country admin / super admin).
+        if ($current->status === 'pending' && array_key_exists('status', $data)) {
+            return $this->errorResponse('This manager is waiting for approval. Approve or reject it first.', 403);
+        }
+
         $manager = $this->updateManagerAction->handle($data, $id);
         \App\Actions\Admin\Dashboard\AdminDashboardAction::refresh();
 
@@ -159,5 +174,40 @@ class ManagerController extends Controller
         if (!Admin::whereKey($manager->id)->managersVisibleTo(auth()->user())->exists()) {
             abort(404);
         }
+    }
+
+    /**
+     * Approve a manager that is waiting for approval. Country admin or super admin only
+     * (sub-sub-admins cannot approve; see routes).
+     */
+    public function approve($id)
+    {
+        $manager = Admin::where('role', \App\Enums\AdminRole::Manager)->findOrFail($id);
+        $this->assertInScope($manager);
+
+        if ($manager->status !== 'pending') {
+            return $this->errorResponse('This manager is not waiting for approval.', 422);
+        }
+
+        $manager->update(['status' => 'active']);
+        \App\Actions\Admin\Dashboard\AdminDashboardAction::refresh();
+        app(\App\Services\AdminNotificationService::class)->managerApproved($manager);
+
+        return $this->successResponse($manager->fresh(), 'Manager approved successfully');
+    }
+
+    public function reject($id)
+    {
+        $manager = Admin::where('role', \App\Enums\AdminRole::Manager)->findOrFail($id);
+        $this->assertInScope($manager);
+
+        if ($manager->status !== 'pending') {
+            return $this->errorResponse('This manager is not waiting for approval.', 422);
+        }
+
+        $manager->update(['status' => 'inactive']);
+        \App\Actions\Admin\Dashboard\AdminDashboardAction::refresh();
+
+        return $this->successResponse($manager->fresh(), 'Manager rejected successfully');
     }
 }

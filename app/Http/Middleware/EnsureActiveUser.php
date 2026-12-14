@@ -25,6 +25,8 @@ class EnsureActiveUser
         if ($user) {
             $isActive = $user instanceof Admin
                 ? $user->status === 'active'
+                    // A sub-sub-admin stops working as soon as its country admin is suspended.
+                    && !($user->role === \App\Enums\AdminRole::SubSubAdmin && $user->parentAdmin?->status !== 'active')
                 : (bool) $user->status;
 
             if (!$isActive) {

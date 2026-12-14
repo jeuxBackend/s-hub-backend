@@ -45,6 +45,10 @@ class AdminLoginAction
             ]);
         }
 
+        if ($admin->status === 'pending') {
+            throw new AuthorizationException('Your account is awaiting approval.');
+        }
+
         if ($admin->status !== 'active') {
             throw new AuthorizationException('Your account has been blocked.');
         }

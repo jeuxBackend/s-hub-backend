@@ -99,15 +99,15 @@ class AdminNotificationService
      * permission (when given) and whose scope covers at least one of the
      * schools (an unrestricted scope covers everything).
      */
-    public function adminLevelRecipients(?string $permission, array $institutionIds = []): Collection
+    public function adminLevelRecipients(?string $permission, array $institutionIds = [], bool $includeSuperAdmin = true): Collection
     {
         return Admin::whereIn('role', [
             AdminRole::Admin->value,
             AdminRole::SubAdmin->value,
             AdminRole::SubSubAdmin->value,
-        ])->where('status', 'active')->get()->filter(function (Admin $admin) use ($permission, $institutionIds) {
+        ])->where('status', 'active')->get()->filter(function (Admin $admin) use ($permission, $institutionIds, $includeSuperAdmin) {
             if ($admin->role === AdminRole::Admin) {
-                return true;
+                return $includeSuperAdmin;
             }
 
             if ($permission !== null && !in_array($permission, $admin->effectivePermissions(), true)) {
@@ -169,6 +169,10 @@ class AdminNotificationService
     {
         $manager = Admin::find($invoice->manager_id);
 
+        if ($change === 'created') {
+            $this->invoiceGenerated($invoice, $manager);
+        }
+
         $this->send(
             $manager,
             'manager_invoice_' . $change,
@@ -219,7 +223,7 @@ class AdminNotificationService
         }
 
         $this->send(
-            $this->adminLevelRecipients('Reports', $ids),
+            $this->adminLevelRecipients('Reports', $ids, false),
             'general_report',
             'New report',
             ':title',
@@ -236,7 +240,7 @@ class AdminNotificationService
         }
 
         $recipients = $this->schoolManagers($school)
-            ->merge($this->adminLevelRecipients(null, [$school->id]));
+            ->merge($this->adminLevelRecipients(null, [$school->id], false));
 
         $isEmergency = $alert->type === 'emergency';
 
@@ -271,6 +275,52 @@ class AdminNotificationService
             $blocked ? 'Account blocked' : 'Account unblocked',
             $blocked ? 'Your account has been blocked.' : 'Your account has been unblocked.',
             ['blocked' => $blocked]
+        );
+    }
+
+    /**
+     * The super admin is told when someone else (e.g. a country admin) generates a manager invoice.
+     */
+    private function invoiceGenerated(ManagerInvoice $invoice, ?Admin $manager): void
+    {
+        $creator = Admin::find($invoice->created_by);
+        if ($creator && $creator->role === AdminRole::Admin) {
+            return;
+        }
+
+        $this->send(
+            Admin::where('role', AdminRole::Admin->value)->where('status', 'active')->get(),
+            'invoice_generated',
+            'Invoice generated',
+            'Invoice :number was generated for :manager.',
+            ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number, 'manager_id' => $invoice->manager_id],
+            ['number' => $invoice->invoice_number, 'manager' => $manager ? trim($manager->first_name . ' ' . $manager->last_name) : '']
+        );
+    }
+
+    /**
+     * A manager added by a sub-sub-admin waits for the country admin's approval.
+     */
+    public function managerAwaitingApproval(Admin $manager, Admin $countryAdmin): void
+    {
+        $this->send(
+            $countryAdmin,
+            'manager_pending_approval',
+            'Manager awaiting approval',
+            ':manager was added and is waiting for your approval.',
+            ['manager_id' => $manager->id],
+            ['manager' => trim($manager->first_name . ' ' . $manager->last_name)]
+        );
+    }
+
+    public function managerApproved(Admin $manager): void
+    {
+        $this->send(
+            $manager,
+            'manager_approved',
+            'Account approved',
+            'Your account has been approved. You can now sign in.',
+            ['manager_id' => $manager->id]
         );
     }
 }

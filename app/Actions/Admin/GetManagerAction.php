@@ -67,8 +67,8 @@ class GetManagerAction
             });
         }
         if (isset($data['status']) && $data['status'] !== '') {
-            $isActive = in_array(strtolower((string) $data['status']), ['active', '1', 'true'], true);
-            $query->where('status', $isActive ? 'active' : 'inactive');
+            $wanted = strtolower((string) $data['status']);
+            $query->where('status', in_array($wanted, ['active', '1', 'true'], true) ? 'active' : ($wanted === 'pending' ? 'pending' : 'inactive'));
         }
         if (array_key_exists('institution_ids', $data) && $data['institution_ids'] !== null) {
             $query->managersVisibleTo(auth()->user());
