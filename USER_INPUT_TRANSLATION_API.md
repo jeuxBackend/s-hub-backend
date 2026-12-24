@@ -1,6 +1,6 @@
 # Translation of User-Typed Text (Gemini)
 
-**Audience:** Frontend (React) and mobile teams. Setup steps for the backend are at the end.
+**Audience:** React web team and Flutter mobile team. Backend setup steps are at the end.
 **Date:** 2026-12-24
 
 ## What it does
@@ -11,18 +11,30 @@ The original text is always kept as the user typed it.
 
 ## What the apps must change
 
-**Nothing for reading.** The same fields come back in the same place, now in the viewer's language. Which language is used follows the existing rules: `locale` param, then the user's saved language, then `Accept-Language`, then English.
+Reading needs **no change**: the same fields come back in the same place, now in the viewer's language. The language follows the existing rules: `locale` param, then the user's saved language, then `Accept-Language`, then English.
 
-If a translation is not ready yet (it takes a few seconds after saving, longer if Gemini is busy or down), the **original text** is returned. A save never fails because of translation.
+If a translation is not ready yet (a few seconds after saving, longer if Gemini is busy or down), the **original text** is returned. A save never fails because of translation.
 
-### One thing to handle: edit forms
-When a user opens an edit form, the text may come back translated, and saving it would overwrite their original with the translation. For edit screens, add **`original=1`** to the GET request to receive the text exactly as it was typed:
+### React web team
+1. **Edit forms: send `original=1`.** Any GET that fills an edit form must send `original=1`, so the user edits the text exactly as typed. Without it, saving would overwrite the original with a translation. Do not use it on display screens.
+   ```
+   GET /api/v1/assignments/12?original=1
+   ```
+   Applies to the edit screens of: assignments, submission feedback, general reports and responses, report-book remarks, performance remarks, attendance remarks, subject / class / classroom / category / institute-type names, subject documents, student reports, academic documents, and the **Settings screen** (About Us, Privacy Policy, Terms & Conditions).
+2. **Display screens:** keep sending the portal language as `locale` (or let the saved language apply). The Settings pages (`GET /settings`) will then show the policy text in that language.
+3. **Text search boxes:** the search matches the language the text was typed in, not the language shown. Prefer dropdown filters that send an ID. Do not translate search words on the client.
+4. **After saving:** the response contains the original text. The translated version appears on the next fetch, usually within a few seconds. Do not show an error if the translation is missing, and do not poll.
 
-```
-GET /api/v1/.../assignments/12?original=1
-```
+### Flutter mobile team
+1. **Display screens:** send the app language as `locale` (or `Accept-Language`) as you already do. Assignments, remarks, names, and Privacy Policy / Terms / About Us now arrive in that language, no parsing needed.
+2. **Edit screens** (a teacher or principal editing an assignment, remark, feedback or name): call the GET with **`original=1`** before filling the form. Otherwise the saved text would be the translation.
+3. **Privacy Policy / Terms / About Us screens:** call `GET /settings` with the app's `locale`. Re-fetch when the user changes the app language. If the text is still in the original language, the translation is not ready yet, so show it as it is.
+4. **Search fields:** same as web: search matches the original language. Use ID-based filters where possible.
+5. **Notifications:** texts built from user input (for example an assignment title inside a push) keep the original language.
 
-Use it on any request that fills an edit form. Do not use it on normal display screens.
+### What is the same for both teams
+- No new endpoints, no new response fields, no request body changes.
+- Responses can differ between languages for the same record. Do not cache one language's response and show it after the user changes language.
 
 ## Which fields are translated
 
@@ -41,9 +53,11 @@ Use it on any request that fills an edit form. Do not use it on normal display s
 | Subject documents | `title`, `description` |
 | Student reports | `title`, `description` |
 | Academic documents | `title` |
+| App settings: About Us, Privacy Policy, Terms & Conditions | `about_us`, `privacy_policy`, `terms_conditions` |
 
 ## What is NOT translated
 - Chat messages.
+- The School's own name and slogan.
 - The report-book PDF: it always uses the original text.
 - Push and in-app notification texts built from user text keep the original text.
 - Role values, enums, status values and validation messages (unchanged).
@@ -72,6 +86,7 @@ Use it on any request that fills an edit form. Do not use it on normal display s
    php artisan translations:backfill --delay=2     # queue, 2 s between calls
    ```
    Use `--model=Assignment` to do one model at a time.
-5. Failed translations are retried 5 times (30 s, 2 min, 5 min, 15 min). Anything still failing appears in `failed_jobs`.
+5. Long texts (Privacy Policy, Terms) are translated one per request and can take up to about a minute.
+6. Failed translations are retried 5 times (30 s, 2 min, 5 min, 15 min). Anything still failing appears in `failed_jobs`.
 
 **Privacy note:** the text users type, including student remarks, is sent to Google's Gemini API to be translated.

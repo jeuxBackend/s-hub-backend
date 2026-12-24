@@ -27,6 +27,15 @@ class TranslateModelJob implements ShouldQueue
     {
     }
 
+    public function failed(\Throwable $e): void
+    {
+        Log::error('Translation job failed for good', [
+            'model' => $this->modelClass,
+            'id' => $this->modelId,
+            'error' => $e->getMessage(),
+        ]);
+    }
+
     public function backoff(): array
     {
         return [30, 120, 300, 900];
@@ -34,7 +43,13 @@ class TranslateModelJob implements ShouldQueue
 
     public function handle(GeminiTranslator $translator): void
     {
-        if (! $translator->enabled() || ! class_exists($this->modelClass)) {
+        if (! $translator->enabled()) {
+            Log::warning('Translation job skipped: GEMINI_API_KEY is not set', ['model' => $this->modelClass, 'id' => $this->modelId]);
+            return;
+        }
+
+        if (! class_exists($this->modelClass)) {
+            Log::warning('Translation job skipped: unknown model class', ['model' => $this->modelClass]);
             return;
         }
 
@@ -76,7 +91,24 @@ class TranslateModelJob implements ShouldQueue
             return;
         }
 
-        $answer = $translator->translate($pending);
+        // Long texts (privacy policy, terms) go one per call so Gemini's
+        // answer is never cut short; short texts share a call.
+        $answer = [];
+        $batch = [];
+        $size = 0;
+        foreach ($pending as $field => $text) {
+            $len = mb_strlen($text);
+            if ($batch && $size + $len > 4000) {
+                $answer += $translator->translate($batch);
+                $batch = [];
+                $size = 0;
+            }
+            $batch[$field] = $text;
+            $size += $len;
+        }
+        if ($batch) {
+            $answer += $translator->translate($batch);
+        }
 
         foreach ($pending as $field => $text) {
             $item = $answer[$field] ?? null;

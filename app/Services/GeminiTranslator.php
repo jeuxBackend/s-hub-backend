@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Support\Locale;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
@@ -25,6 +26,7 @@ class GeminiTranslator
     public function translate(array $fields): array
     {
         if (! $this->enabled()) {
+            Log::warning('Gemini translation skipped: GEMINI_API_KEY is not set (run config:cache after adding it).');
             throw new RuntimeException('Gemini API key is not configured.');
         }
 
@@ -75,12 +77,29 @@ class GeminiTranslator
             ]);
 
         if (! $response->successful()) {
-            throw new RuntimeException('Gemini request failed: HTTP ' . $response->status());
+            $reason = $response->json('error.message') ?? mb_substr((string) $response->body(), 0, 300);
+            Log::error('Gemini translation request failed', [
+                'status' => $response->status(),
+                'model' => config('services.gemini.model'),
+                'reason' => $reason,
+                'fields' => array_keys($fields),
+            ]);
+            throw new RuntimeException('Gemini request failed: HTTP ' . $response->status() . ' - ' . $reason);
+        }
+
+        $blocked = $response->json('promptFeedback.blockReason');
+        if ($blocked) {
+            Log::warning('Gemini blocked a translation', ['reason' => $blocked, 'fields' => array_keys($fields)]);
         }
 
         $raw = $response->json('candidates.0.content.parts.0.text');
         $rows = is_string($raw) ? json_decode($raw, true) : null;
         if (! is_array($rows)) {
+            Log::error('Gemini returned an unreadable answer', [
+                'finish_reason' => $response->json('candidates.0.finishReason'),
+                'fields' => array_keys($fields),
+                'answer_start' => mb_substr((string) $raw, 0, 200),
+            ]);
             throw new RuntimeException('Gemini returned an unreadable answer.');
         }
 
