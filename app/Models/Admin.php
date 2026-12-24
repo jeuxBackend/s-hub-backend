@@ -12,9 +12,9 @@ class Admin extends Authenticatable
 {
     use HasApiTokens, Notifiable, \App\Concerns\HasTranslations;
 
-    protected array $translatable = ['first_name', 'sure_name', 'last_name'];
+    protected array $translatable = ['first_name', 'sure_name', 'last_name', 'emergency_contact_name'];
     /** People's names are written out in each script, not translated. */
-    protected array $translationKinds = ['first_name' => 'person_name', 'sure_name' => 'person_name', 'last_name' => 'person_name'];
+    protected array $translationKinds = ['first_name' => 'person_name', 'sure_name' => 'person_name', 'last_name' => 'person_name', 'emergency_contact_name' => 'person_name'];
 
     protected $table = 'admins';
 
