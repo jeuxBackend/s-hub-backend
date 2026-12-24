@@ -12,7 +12,11 @@ use App\Models\Subject;
 
 class Student extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['first_name', 'sur_name', 'last_name'];
+    /** People's names are written out in each script, not translated. */
+    protected array $translationKinds = ['first_name' => 'person_name', 'sur_name' => 'person_name', 'last_name' => 'person_name'];
 
     protected $fillable = [
         'profile_picture',

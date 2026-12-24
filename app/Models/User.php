@@ -12,7 +12,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes, \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['first_name', 'sur_name', 'last_name', 'guardian_name'];
+    /** People's names are written out in each script, not translated. */
+    protected array $translationKinds = ['first_name' => 'person_name', 'sur_name' => 'person_name', 'last_name' => 'person_name', 'guardian_name' => 'person_name'];
 
     // Mass assignable fields
     protected $fillable = [

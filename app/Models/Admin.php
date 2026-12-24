@@ -10,7 +10,11 @@ use Laravel\Sanctum\HasApiTokens;
 
 class Admin extends Authenticatable
 {
-    use HasApiTokens, Notifiable;
+    use HasApiTokens, Notifiable, \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['first_name', 'sure_name', 'last_name'];
+    /** People's names are written out in each script, not translated. */
+    protected array $translationKinds = ['first_name' => 'person_name', 'sure_name' => 'person_name', 'last_name' => 'person_name'];
 
     protected $table = 'admins';
 

@@ -53,6 +53,7 @@ If a translation is not ready yet (a few seconds after saving, longer if Gemini 
 | Subject documents | `title`, `description` |
 | Student reports | `title`, `description` |
 | Academic documents | `title` |
+| People's names: `first_name`, `sur_name` (`sure_name` for admins), `last_name`, `guardian_name` on users, students, admins, family members and authorized pickups | Written out in each script (e.g. `Ahsan Ali` becomes `احسن علي` in Arabic), not translated |
 | School name and slogan (`name`, `slogan`) | The name is written out in each script (e.g. Arabic and Greek letters), not translated; Latin-script languages keep it as typed |
 | App settings: About Us, Privacy Policy, Terms & Conditions | `about_us`, `privacy_policy`, `terms_conditions` |
 
