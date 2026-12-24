@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class StudentReport extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['title', 'description'];
+
     protected $fillable = [
         'institution_id',
         'student_id',

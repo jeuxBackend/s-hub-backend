@@ -7,6 +7,10 @@ use App\Enums\UserRole;
 
 class Assignment extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['title', 'assignment_text'];
+
     protected $fillable = [
         'title',
         'assignment_text',

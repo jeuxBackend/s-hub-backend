@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class StudentAttendance extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['remarks', 'reason'];
     protected $fillable = [
         'student_id',
         'classroom_id',

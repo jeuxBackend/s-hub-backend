@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Storage;
 
 class SubjectDocument extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['title', 'description'];
 
     protected $fillable = [
         'institution_id',

@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class GeneralReport extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['title', 'description', 'response'];
+
     protected $fillable = [
         'reporter_id',
         'reporter_type',

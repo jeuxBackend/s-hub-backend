@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class AssignmentSubmission extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['feedback'];
+
     protected $fillable = [
         'assignment_id',
         'student_id',

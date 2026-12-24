@@ -162,8 +162,8 @@ class ParentController extends Controller
         if (!$isPaginated) {
             $isClass11Or12 = false;
             if ($student->classroom) {
-                $isClass11Or12 = str_contains($student->classroom->name, '11') ||
-                    str_contains($student->classroom->name, '12') ||
+                $isClass11Or12 = str_contains($student->classroom->getRawOriginal('name'), '11') ||
+                    str_contains($student->classroom->getRawOriginal('name'), '12') ||
                     str_contains($student->classroom->code, '11') ||
                     str_contains($student->classroom->code, '12');
             }

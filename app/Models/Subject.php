@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Subject extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['name'];
+
     protected $fillable = [
         'name',
         'code',

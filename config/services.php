@@ -47,4 +47,14 @@ return [
         'connect_api_version' => env('STRIPE_CONNECT_API_VERSION', '2026-09-30.preview'),
     ],
 
+    // Translates text users type (assignments, remarks, names...) into every
+    // portal language once, when it is saved. No key = translation is off and
+    // the original text is shown to everyone.
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 40),
+    ],
+
 ];

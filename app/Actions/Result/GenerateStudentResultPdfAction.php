@@ -32,6 +32,12 @@ class GenerateStudentResultPdfAction
 
     public function handle(Student $student, FinalResultSubmission $submission)
     {
+        // The official result sheet always uses the original text.
+        return \App\Support\TranslationState::withoutTranslation(fn () => $this->build($student, $submission));
+    }
+
+    private function build(Student $student, FinalResultSubmission $submission)
+    {
         $student->loadMissing(['guardian', 'classroom.institution']);
 
         $institution = $student->classroom?->institution;

@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class SchoolAlertResponse extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['note'];
+
     protected $fillable = [
         'school_alert_id',
         'institution_id',

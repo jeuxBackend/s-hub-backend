@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class InstituteType extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['type'];
 
     protected $table = 'institute_types';
 

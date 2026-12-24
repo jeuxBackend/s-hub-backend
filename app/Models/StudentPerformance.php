@@ -12,6 +12,10 @@ use App\Models\Teacher;
 
 class StudentPerformance extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['remarks'];
+
     protected $table = "student_performances";
 
     protected $fillable = [

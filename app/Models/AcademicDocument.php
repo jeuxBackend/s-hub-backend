@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class AcademicDocument extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['title'];
 
     protected $fillable = [
         'institution_id',
