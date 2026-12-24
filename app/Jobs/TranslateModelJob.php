@@ -21,7 +21,7 @@ class TranslateModelJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public int $tries = 5;
+    public int $tries = 6;
 
     public function __construct(public string $modelClass, public int|string $modelId)
     {
@@ -38,7 +38,7 @@ class TranslateModelJob implements ShouldQueue
 
     public function backoff(): array
     {
-        return [30, 120, 300, 900];
+        return [60, 180, 600, 1800, 3600];
     }
 
     public function handle(GeminiTranslator $translator): void

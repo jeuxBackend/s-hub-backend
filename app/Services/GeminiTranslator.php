@@ -61,37 +61,23 @@ class GeminiTranslator
             $properties[$code] = ['type' => 'STRING'];
         }
 
-        $url = rtrim(config('services.gemini.base_url'), '/') . '/models/' . config('services.gemini.model') . ':generateContent';
-
-        $response = Http::timeout((int) config('services.gemini.timeout', 40))
-            ->withHeaders(['x-goog-api-key' => config('services.gemini.key')])
-            ->acceptJson()
-            ->post($url, [
-                'contents' => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
-                'generationConfig' => [
-                    'temperature' => 0.1,
-                    'responseMimeType' => 'application/json',
-                    'responseSchema' => [
-                        'type' => 'ARRAY',
-                        'items' => [
-                            'type' => 'OBJECT',
-                            'properties' => $properties,
-                            'required' => array_merge(['field'], $locales),
-                        ],
+        $body = [
+            'contents' => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
+            'generationConfig' => [
+                'temperature' => 0.1,
+                'responseMimeType' => 'application/json',
+                'responseSchema' => [
+                    'type' => 'ARRAY',
+                    'items' => [
+                        'type' => 'OBJECT',
+                        'properties' => $properties,
+                        'required' => array_merge(['field'], $locales),
                     ],
                 ],
-            ]);
+            ],
+        ];
 
-        if (! $response->successful()) {
-            $reason = $response->json('error.message') ?? mb_substr((string) $response->body(), 0, 300);
-            Log::error('Gemini translation request failed', [
-                'status' => $response->status(),
-                'model' => config('services.gemini.model'),
-                'reason' => $reason,
-                'fields' => array_keys($fields),
-            ]);
-            throw new RuntimeException('Gemini request failed: HTTP ' . $response->status() . ' - ' . $reason);
-        }
+        $response = $this->send($body, $fields);
 
         $blocked = $response->json('promptFeedback.blockReason');
         if ($blocked) {
@@ -131,5 +117,63 @@ class GeminiTranslator
         }
 
         return $result;
+    }
+
+    /**
+     * Calls Gemini. A busy or rate-limited answer (429 / 5xx) is retried once,
+     * then the fallback model is tried, so a short Google overload does not
+     * leave records untranslated. Other errors fail at once with Gemini's reason.
+     */
+    private function send(array $body, array $fields)
+    {
+        $primary = config('services.gemini.model');
+        $fallback = config('services.gemini.fallback_model');
+        $models = array_values(array_unique(array_filter([$primary, $fallback])));
+        $transient = [429, 500, 502, 503, 504];
+        $response = null;
+
+        foreach ($models as $index => $model) {
+            $url = rtrim(config('services.gemini.base_url'), '/') . '/models/' . $model . ':generateContent';
+
+            for ($attempt = 1; $attempt <= 2; $attempt++) {
+                $response = Http::timeout((int) config('services.gemini.timeout', 120))
+                    ->withHeaders(['x-goog-api-key' => config('services.gemini.key')])
+                    ->acceptJson()
+                    ->post($url, $body);
+
+                if ($response->successful()) {
+                    if ($index > 0) {
+                        Log::warning('Gemini translation used the fallback model', ['model' => $model, 'fields' => array_keys($fields)]);
+                    }
+
+                    return $response;
+                }
+
+                $reason = $response->json('error.message') ?? mb_substr((string) $response->body(), 0, 300);
+                Log::error('Gemini translation request failed', [
+                    'status' => $response->status(),
+                    'model' => $model,
+                    'attempt' => $attempt,
+                    'reason' => $reason,
+                    'fields' => array_keys($fields),
+                ]);
+
+                if (! in_array($response->status(), $transient, true)) {
+                    break; // retrying the same model cannot help
+                }
+
+                if ($attempt === 1) {
+                    sleep(2);
+                }
+            }
+
+            // Only a busy model or a model that no longer exists is worth a fallback.
+            if (! in_array($response->status(), array_merge($transient, [404]), true)) {
+                break;
+            }
+        }
+
+        $reason = $response->json('error.message') ?? mb_substr((string) $response->body(), 0, 300);
+        throw new RuntimeException('Gemini request failed: HTTP ' . $response->status() . ' - ' . $reason);
     }
 }

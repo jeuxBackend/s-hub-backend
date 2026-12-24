@@ -77,6 +77,7 @@ If a translation is not ready yet (a few seconds after saving, longer if Gemini 
    ```
    GEMINI_API_KEY=your-key
    GEMINI_MODEL=gemini-3.5-flash-lite   # optional, this is the default
+   GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite   # optional: used when the main model is busy (503/429) or removed
    ```
    Without a key nothing is translated and everything keeps working with the original text.
 2. `php artisan migrate --force` (creates the `translations` table).
@@ -88,6 +89,6 @@ If a translation is not ready yet (a few seconds after saving, longer if Gemini 
    ```
    Use `--model=Assignment` to do one model at a time.
 5. Long texts (Privacy Policy, Terms) are translated one per request and can take up to about a minute.
-6. Failed translations are retried 5 times (30 s, 2 min, 5 min, 15 min). Anything still failing appears in `failed_jobs`.
+6. Failed translations are retried 6 times (1 min, 3 min, 10 min, 30 min, 1 hour); a busy model (503/429) is also retried once at once and then switched to the fallback model. Anything still failing appears in `failed_jobs`.
 
 **Privacy note:** the text users type, including student remarks, is sent to Google's Gemini API to be translated.
