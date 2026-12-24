@@ -99,7 +99,7 @@ class TranslateModelJob implements ShouldQueue
         foreach ($pending as $field => $text) {
             $len = mb_strlen($text);
             if ($batch && $size + $len > 4000) {
-                $answer += $translator->translate($batch);
+                $answer += $translator->translate($batch, $model->translationKinds());
                 $batch = [];
                 $size = 0;
             }
@@ -107,7 +107,7 @@ class TranslateModelJob implements ShouldQueue
             $size += $len;
         }
         if ($batch) {
-            $answer += $translator->translate($batch);
+            $answer += $translator->translate($batch, $model->translationKinds());
         }
 
         foreach ($pending as $field => $text) {

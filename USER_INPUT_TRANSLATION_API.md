@@ -53,11 +53,11 @@ If a translation is not ready yet (a few seconds after saving, longer if Gemini 
 | Subject documents | `title`, `description` |
 | Student reports | `title`, `description` |
 | Academic documents | `title` |
+| School name and slogan (`name`, `slogan`) | The name is written out in each script (e.g. Arabic and Greek letters), not translated; Latin-script languages keep it as typed |
 | App settings: About Us, Privacy Policy, Terms & Conditions | `about_us`, `privacy_policy`, `terms_conditions` |
 
 ## What is NOT translated
 - Chat messages.
-- The School's own name and slogan.
 - The report-book PDF: it always uses the original text.
 - Push and in-app notification texts built from user text keep the original text.
 - Role values, enums, status values and validation messages (unchanged).
@@ -75,7 +75,7 @@ If a translation is not ready yet (a few seconds after saving, longer if Gemini 
 1. Add to `.env`:
    ```
    GEMINI_API_KEY=your-key
-   GEMINI_MODEL=gemini-2.5-flash   # optional, this is the default
+   GEMINI_MODEL=gemini-3.5-flash-lite   # optional, this is the default
    ```
    Without a key nothing is translated and everything keeps working with the original text.
 2. `php artisan migrate --force` (creates the `translations` table).

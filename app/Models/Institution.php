@@ -10,6 +10,13 @@ use App\Models\Admin;
 
 class Institution extends Model
 {
+    use \App\Concerns\HasTranslations;
+
+    protected array $translatable = ['name', 'slogan'];
+
+    /** A school name is written out in each script, not translated word by word. */
+    protected array $translationKinds = ['name' => 'school_name'];
+
     protected $fillable = [
         'manager_id',
         'subadmin_id',

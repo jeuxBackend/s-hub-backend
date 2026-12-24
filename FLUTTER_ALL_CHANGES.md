@@ -71,8 +71,9 @@ Error responses keep their shape (`success`, `message`, `errors`). When a fixed 
 
 Text users type is translated once, in the background, when saved, into all 7 languages. Reads return the text in the request's language (the original if the translation is not ready). A save never fails because of translation.
 
-**Translated:** assignments (`title`, `assignment_text`), submission `feedback`, general reports, school-alert response `note`, report-book remarks, performance and attendance `remarks` / `reason`, names of subjects, classes, classrooms, categories and institute types, document and student-report `title` / `description`, and **Settings** (`about_us`, `privacy_policy`, `terms_conditions`).
-**Not translated:** chat messages, school name and slogan, the result PDF, texts inside push notifications that come from user input.
+**Translated:** school `name` and `slogan`, assignments (`title`, `assignment_text`), submission `feedback`, general reports, school-alert response `note`, report-book remarks, performance and attendance `remarks` / `reason`, names of subjects, classes, classrooms, categories and institute types, document and student-report `title` / `description`, and **Settings** (`about_us`, `privacy_policy`, `terms_conditions`).
+**School name and slogan** are included: the name is written out phonetically in each script (e.g. `Sun Rise School System` becomes `سن رايز سكول سستم` in Arabic; French, Portuguese, Spanish and Swahili keep it as typed); the slogan is translated.
+**Not translated:** chat messages, the result PDF, texts inside push notifications that come from user input.
 
 **What you must change**
 1. **Edit screens** (a teacher or principal editing an assignment, remark, feedback or name): call the GET with **`original=1`** (for example `GET /api/v1/assignments/12?original=1`) to fill the form. Otherwise saving would overwrite the typed text with a translation. Do not use it on normal display screens.

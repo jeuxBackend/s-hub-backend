@@ -64,6 +64,12 @@ trait HasTranslations
         return $this->translatable ?? [];
     }
 
+    /** field => kind (e.g. 'school_name'); tells Gemini how to treat the text. */
+    public function translationKinds(): array
+    {
+        return $this->translationKinds ?? [];
+    }
+
     public function translations()
     {
         return $this->morphMany(Translation::class, 'translatable');

@@ -46,8 +46,9 @@ async function changeLanguage(code) {
 
 Text users type is translated once, in the background, when saved, into all 7 languages. Reads return the text in the request's language (the original if the translation is not ready yet). A save never fails because of translation.
 
-**Translated fields:** assignments (`title`, `assignment_text`), submission `feedback`, general reports (`title`, `description`, `response`), school-alert response `note`, report-book remarks (`conduct`, `teacher_remarks`, `head_teacher_remarks`), performance `remarks`, attendance `remarks` / `reason`, names of subjects, classes, classrooms, categories, institute types, subject-document and student-report `title` / `description`, academic-document `title`, and **Settings** (`about_us`, `privacy_policy`, `terms_conditions`).
-**Not translated:** chat messages, school name and slogan, the report-book PDF (always the original), notification texts built from user text.
+**Translated fields:** school `name` and `slogan`, assignments (`title`, `assignment_text`), submission `feedback`, general reports (`title`, `description`, `response`), school-alert response `note`, report-book remarks (`conduct`, `teacher_remarks`, `head_teacher_remarks`), performance `remarks`, attendance `remarks` / `reason`, names of subjects, classes, classrooms, categories, institute types, subject-document and student-report `title` / `description`, academic-document `title`, and **Settings** (`about_us`, `privacy_policy`, `terms_conditions`).
+**School name and slogan** are included: the name is written out phonetically in each script (e.g. `Sun Rise School System` becomes `سن رايز سكول سستم` in Arabic; French, Portuguese, Spanish and Swahili keep it as typed); the slogan is translated.
+**Not translated:** chat messages, the report-book PDF (always the original), notification texts built from user text.
 
 **What you must change**
 1. **Edit forms: add `original=1` to the GET** that fills the form (e.g. `GET /api/v1/assignments/12?original=1`), including the Settings editor. Without it, saving would overwrite the typed text with a translation. Do not use it on display screens.
