@@ -65,9 +65,9 @@ trait HasTranslations
     }
 
     /** field => kind (e.g. 'school_name'); tells Gemini how to treat the text. */
-    public function translationKinds(): array
+    public function translationKindMap(): array
     {
-        return $this->translationKinds ?? [];
+        return property_exists($this, 'translationKinds') ? (array) $this->translationKinds : [];
     }
 
     public function translations()
