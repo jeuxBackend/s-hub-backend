@@ -19,6 +19,7 @@ class TranslateExistingText extends Command
     protected $signature = 'translations:backfill
         {--model= : Only this model (class name, e.g. Assignment)}
         {--delay=2 : Seconds between queued jobs (keeps Gemini under its rate limit)}
+        {--refresh : Also redo records that already have translations (deletes theirs first)}
         {--dry-run : Only count, queue nothing}';
 
     protected $description = 'Queue Gemini translation for existing records that have no translations yet';
@@ -44,7 +45,7 @@ class TranslateExistingText extends Command
             $count = 0;
 
             $class::query()->withoutGlobalScopes()->chunkById(200, function ($rows) use ($class, $fields, $delay, &$count, &$queued) {
-                $done = Translation::where('translatable_type', (new $class)->getMorphClass())
+                $done = $this->option('refresh') ? collect() : Translation::where('translatable_type', (new $class)->getMorphClass())
                     ->whereIn('translatable_id', $rows->pluck('id'))
                     ->pluck('translatable_id')
                     ->unique()
@@ -62,6 +63,9 @@ class TranslateExistingText extends Command
 
                     $count++;
                     if (! $this->option('dry-run')) {
+                        if ($this->option('refresh')) {
+                            Translation::where('translatable_type', $row->getMorphClass())->where('translatable_id', $row->getKey())->delete();
+                        }
                         TranslateModelJob::dispatch($class, $row->getKey())->delay(now()->addSeconds($queued * $delay));
                         $queued++;
                     }
