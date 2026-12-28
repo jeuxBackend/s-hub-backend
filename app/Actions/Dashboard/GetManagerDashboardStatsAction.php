@@ -57,6 +57,11 @@ class GetManagerDashboardStatsAction
         $activeUsers = User::whereIn('id', $allUserIds)->where('status', true)->count();
         $blockedUsers = User::whereIn('id', $allUserIds)->where('status', false)->count();
         $blockedStudents = Student::whereIn('id', $studentIds)->where('status', false)->count();
+        $activeStudents = Student::whereIn('id', $studentIds)->where('status', true)->count();
+        $activeParents = User::whereIn('id', $parentIds)->where('status', true)->count();
+        $blockedParents = User::whereIn('id', $parentIds)->where('status', false)->count();
+        $activeTeachers = User::whereIn('id', $teacherIds)->where('status', true)->count();
+        $blockedTeachers = User::whereIn('id', $teacherIds)->where('status', false)->count();
 
         return array_merge(
             [
@@ -99,6 +104,31 @@ class GetManagerDashboardStatsAction
                 'blocked_students_change_percent' => $this->percentChange(
                     $blockedStudents,
                     StatusHistory::countAsOf(Student::class, $asOfLastMonth, false, $studentIds)
+                ),
+                'active_students' => $activeStudents,
+                'active_students_change_percent' => $this->percentChange(
+                    $activeStudents,
+                    StatusHistory::countAsOf(Student::class, $asOfLastMonth, true, $studentIds)
+                ),
+                'active_parents' => $activeParents,
+                'active_parents_change_percent' => $this->percentChange(
+                    $activeParents,
+                    StatusHistory::countAsOf(User::class, $asOfLastMonth, true, $parentIds)
+                ),
+                'blocked_parents' => $blockedParents,
+                'blocked_parents_change_percent' => $this->percentChange(
+                    $blockedParents,
+                    StatusHistory::countAsOf(User::class, $asOfLastMonth, false, $parentIds)
+                ),
+                'active_teachers' => $activeTeachers,
+                'active_teachers_change_percent' => $this->percentChange(
+                    $activeTeachers,
+                    StatusHistory::countAsOf(User::class, $asOfLastMonth, true, $teacherIds)
+                ),
+                'blocked_teachers' => $blockedTeachers,
+                'blocked_teachers_change_percent' => $this->percentChange(
+                    $blockedTeachers,
+                    StatusHistory::countAsOf(User::class, $asOfLastMonth, false, $teacherIds)
                 ),
             ],
             [
