@@ -56,6 +56,7 @@ class GetManagerDashboardStatsAction
         $totalUsers = count($allUserIds);
         $activeUsers = User::whereIn('id', $allUserIds)->where('status', true)->count();
         $blockedUsers = User::whereIn('id', $allUserIds)->where('status', false)->count();
+        $blockedStudents = Student::whereIn('id', $studentIds)->where('status', false)->count();
 
         return array_merge(
             [
@@ -92,6 +93,12 @@ class GetManagerDashboardStatsAction
                 'blocked_users_change_percent' => $this->percentChange(
                     $blockedUsers,
                     StatusHistory::countAsOf(User::class, $asOfLastMonth, false, $allUserIds)
+                ),
+
+                'blocked_students' => $blockedStudents,
+                'blocked_students_change_percent' => $this->percentChange(
+                    $blockedStudents,
+                    StatusHistory::countAsOf(Student::class, $asOfLastMonth, false, $studentIds)
                 ),
             ],
             [
