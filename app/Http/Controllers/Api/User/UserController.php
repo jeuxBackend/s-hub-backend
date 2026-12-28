@@ -144,6 +144,14 @@ class UserController extends Controller
                 }
             }
             
+            // Token created by a family member login is named 'family_member:{id}'.
+            $familyMember = null;
+            $tokenName = $user->currentAccessToken()?->name;
+            if ($user->role === \App\Enums\UserRole::Parent && is_string($tokenName) && str_starts_with($tokenName, 'family_member:')) {
+                $familyMember = \App\Models\FamilyMember::where('parent_id', $user->id)
+                    ->find((int) substr($tokenName, strlen('family_member:')));
+            }
+
             // Get unread notification count
             $unreadNotificationCount = \App\Models\NotificationLog::where('user_id', $user->id)
                 ->where('is_read', false)
@@ -155,6 +163,8 @@ class UserController extends Controller
                 'is_registered' => !is_null($user->password),
                 'unread_notification_count' => $unreadNotificationCount,
                 'ongoing_class' => $getOngoingClassAction->handle($user),
+                'logged_in_via_family_member' => (bool) $familyMember,
+                'family_member' => $familyMember ? new \App\Http\Resources\FamilyMemberResource($familyMember) : null,
             ], 'Authenticated user data retrieved successfully');
         } catch (Throwable $e) {
             return $this->exceptionResponse($e);

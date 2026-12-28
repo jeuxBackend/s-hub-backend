@@ -43,7 +43,8 @@ class LoginAction
             'locale' => \App\Support\Locale::normalize($data['locale'] ?? null) ?? $user->locale,
         ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        // The token name records who really logged in, so /me can return the family member too.
+        $token = $user->createToken($familyMember ? 'family_member:' . $familyMember->id : 'auth_token')->plainTextToken;
         $this->loadMinimalRelations($user);
         $this->attachInstitutionAlertCount($user);
 
