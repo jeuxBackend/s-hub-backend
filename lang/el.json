@@ -571,12 +571,12 @@
  "📷 Sent an attachment": "📷 Στάλθηκε συνημμένο",
  "Pickup time extension request": "Αίτημα παράτασης ώρας παραλαβής",
  "Early pickup request": "Αίτημα πρόωρης παραλαβής",
- ":parent asked to extend the pickup of :student until :time.": "Ο/Η :parent ζήτησε παράταση της παραλαβής του/της :student έως τις :time.",
- ":parent asked to pick up :student early at :time.": "Ο/Η :parent ζήτησε να παραλάβει νωρίτερα τον/την :student, στις :time.",
+ ":parent asked to extend the pickup of :student until :time on :date.": "Ο/Η :parent ζήτησε παράταση της παραλαβής του/της :student έως τις :time, :date.",
+ ":parent asked to pick up :student early at :time on :date.": "Ο/Η :parent ζήτησε να παραλάβει νωρίτερα τον/την :student, στις :time, :date.",
  "Pickup request approved": "Το αίτημα παραλαβής εγκρίθηκε",
  "Pickup request declined": "Το αίτημα παραλαβής απορρίφθηκε",
- "Your request to extend the pickup of :student until :time was approved.": "Το αίτημά σας για παράταση της παραλαβής του/της :student έως τις :time εγκρίθηκε.",
- "Your request to extend the pickup of :student until :time was declined.": "Το αίτημά σας για παράταση της παραλαβής του/της :student έως τις :time απορρίφθηκε.",
- "Your request to pick up :student early at :time was approved.": "Το αίτημά σας για πρόωρη παραλαβή του/της :student στις :time εγκρίθηκε.",
- "Your request to pick up :student early at :time was declined.": "Το αίτημά σας για πρόωρη παραλαβή του/της :student στις :time απορρίφθηκε."
+ "Your request to extend the pickup of :student until :time on :date was approved.": "Το αίτημά σας για παράταση της παραλαβής του/της :student έως τις :time, :date εγκρίθηκε.",
+ "Your request to extend the pickup of :student until :time on :date was declined.": "Το αίτημά σας για παράταση της παραλαβής του/της :student έως τις :time, :date απορρίφθηκε.",
+ "Your request to pick up :student early at :time on :date was approved.": "Το αίτημά σας για πρόωρη παραλαβή του/της :student στις :time, :date εγκρίθηκε.",
+ "Your request to pick up :student early at :time on :date was declined.": "Το αίτημά σας για πρόωρη παραλαβή του/της :student στις :time, :date απορρίφθηκε."
 }

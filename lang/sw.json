@@ -571,12 +571,12 @@
  "📷 Sent an attachment": "📷 Ametuma kiambatisho",
  "Pickup time extension request": "Ombi la kuongeza muda wa kumchukua mwanafunzi",
  "Early pickup request": "Ombi la kumchukua mwanafunzi mapema",
- ":parent asked to extend the pickup of :student until :time.": ":parent ameomba kuongeza muda wa kumchukua :student hadi saa :time.",
- ":parent asked to pick up :student early at :time.": ":parent ameomba kumchukua :student mapema saa :time.",
+ ":parent asked to extend the pickup of :student until :time on :date.": ":parent ameomba kuongeza muda wa kumchukua :student hadi saa :time tarehe :date.",
+ ":parent asked to pick up :student early at :time on :date.": ":parent ameomba kumchukua :student mapema saa :time tarehe :date.",
  "Pickup request approved": "Ombi la kumchukua mwanafunzi limeidhinishwa",
  "Pickup request declined": "Ombi la kumchukua mwanafunzi limekataliwa",
- "Your request to extend the pickup of :student until :time was approved.": "Ombi lako la kuongeza muda wa kumchukua :student hadi saa :time limeidhinishwa.",
- "Your request to extend the pickup of :student until :time was declined.": "Ombi lako la kuongeza muda wa kumchukua :student hadi saa :time limekataliwa.",
- "Your request to pick up :student early at :time was approved.": "Ombi lako la kumchukua :student mapema saa :time limeidhinishwa.",
- "Your request to pick up :student early at :time was declined.": "Ombi lako la kumchukua :student mapema saa :time limekataliwa."
+ "Your request to extend the pickup of :student until :time on :date was approved.": "Ombi lako la kuongeza muda wa kumchukua :student hadi saa :time tarehe :date limeidhinishwa.",
+ "Your request to extend the pickup of :student until :time on :date was declined.": "Ombi lako la kuongeza muda wa kumchukua :student hadi saa :time tarehe :date limekataliwa.",
+ "Your request to pick up :student early at :time on :date was approved.": "Ombi lako la kumchukua :student mapema saa :time tarehe :date limeidhinishwa.",
+ "Your request to pick up :student early at :time on :date was declined.": "Ombi lako la kumchukua :student mapema saa :time tarehe :date limekataliwa."
 }

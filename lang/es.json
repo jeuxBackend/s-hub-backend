@@ -571,12 +571,12 @@
  "📷 Sent an attachment": "📷 Envió un archivo adjunto",
  "Pickup time extension request": "Solicitud de ampliación de la hora de recogida",
  "Early pickup request": "Solicitud de recogida anticipada",
- ":parent asked to extend the pickup of :student until :time.": ":parent solicitó ampliar la recogida de :student hasta las :time.",
- ":parent asked to pick up :student early at :time.": ":parent solicitó recoger a :student antes, a las :time.",
+ ":parent asked to extend the pickup of :student until :time on :date.": ":parent solicitó ampliar la recogida de :student hasta las :time el :date.",
+ ":parent asked to pick up :student early at :time on :date.": ":parent solicitó recoger a :student antes,  a las :time el :date.",
  "Pickup request approved": "Solicitud de recogida aprobada",
  "Pickup request declined": "Solicitud de recogida rechazada",
- "Your request to extend the pickup of :student until :time was approved.": "Su solicitud de ampliar la recogida de :student hasta las :time fue aprobada.",
- "Your request to extend the pickup of :student until :time was declined.": "Su solicitud de ampliar la recogida de :student hasta las :time fue rechazada.",
- "Your request to pick up :student early at :time was approved.": "Su solicitud de recoger a :student antes, a las :time, fue aprobada.",
- "Your request to pick up :student early at :time was declined.": "Su solicitud de recoger a :student antes, a las :time, fue rechazada."
+ "Your request to extend the pickup of :student until :time on :date was approved.": "Su solicitud de ampliar la recogida de :student hasta las :time el :date fue aprobada.",
+ "Your request to extend the pickup of :student until :time on :date was declined.": "Su solicitud de ampliar la recogida de :student hasta las :time el :date fue rechazada.",
+ "Your request to pick up :student early at :time on :date was approved.": "Su solicitud de recoger a :student antes, a las :time el :date fue aprobada.",
+ "Your request to pick up :student early at :time on :date was declined.": "Su solicitud de recoger a :student antes, a las :time el :date fue rechazada."
 }

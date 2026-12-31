@@ -571,12 +571,12 @@
  "📷 Sent an attachment": "📷 تم إرسال مرفق",
  "Pickup time extension request": "طلب تمديد وقت الاستلام",
  "Early pickup request": "طلب استلام مبكر",
- ":parent asked to extend the pickup of :student until :time.": "طلب :parent تمديد وقت استلام :student حتى الساعة :time.",
- ":parent asked to pick up :student early at :time.": "طلب :parent استلام :student مبكراً في الساعة :time.",
+ ":parent asked to extend the pickup of :student until :time on :date.": "طلب :parent تمديد وقت استلام :student حتى الساعة :time بتاريخ :date.",
+ ":parent asked to pick up :student early at :time on :date.": "طلب :parent استلام :student مبكراً في الساعة :time بتاريخ :date.",
  "Pickup request approved": "تمت الموافقة على طلب الاستلام",
  "Pickup request declined": "تم رفض طلب الاستلام",
- "Your request to extend the pickup of :student until :time was approved.": "تمت الموافقة على طلبك بتمديد وقت استلام :student حتى الساعة :time.",
- "Your request to extend the pickup of :student until :time was declined.": "تم رفض طلبك بتمديد وقت استلام :student حتى الساعة :time.",
- "Your request to pick up :student early at :time was approved.": "تمت الموافقة على طلبك باستلام :student مبكراً في الساعة :time.",
- "Your request to pick up :student early at :time was declined.": "تم رفض طلبك باستلام :student مبكراً في الساعة :time."
+ "Your request to extend the pickup of :student until :time on :date was approved.": "تمت الموافقة على طلبك بتمديد وقت استلام :student حتى الساعة :time بتاريخ :date.",
+ "Your request to extend the pickup of :student until :time on :date was declined.": "تم رفض طلبك بتمديد وقت استلام :student حتى الساعة :time بتاريخ :date.",
+ "Your request to pick up :student early at :time on :date was approved.": "تمت الموافقة على طلبك باستلام :student مبكراً في الساعة :time بتاريخ :date.",
+ "Your request to pick up :student early at :time on :date was declined.": "تم رفض طلبك باستلام :student مبكراً في الساعة :time بتاريخ :date."
 }

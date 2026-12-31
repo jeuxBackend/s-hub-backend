@@ -83,8 +83,8 @@ class PickupRequestService
                 : Lang::t('Early pickup request', [], $staff);
 
             $message = $request->type === 'extend'
-                ? Lang::t(':parent asked to extend the pickup of :student until :time.', ['parent' => $this->name($request->parent), 'student' => $student->full_name, 'time' => $time], $staff)
-                : Lang::t(':parent asked to pick up :student early at :time.', ['parent' => $this->name($request->parent), 'student' => $student->full_name, 'time' => $time], $staff);
+                ? Lang::t(':parent asked to extend the pickup of :student until :time on :date.', ['parent' => $this->name($request->parent), 'student' => $student->full_name, 'time' => $time, 'date' => $this->date($request, $staff)], $staff)
+                : Lang::t(':parent asked to pick up :student early at :time on :date.', ['parent' => $this->name($request->parent), 'student' => $student->full_name, 'time' => $time, 'date' => $this->date($request, $staff)], $staff);
 
             $this->send($staff, 'pickup_request_' . $request->type, $title, $message, $request);
         }
@@ -103,11 +103,11 @@ class PickupRequestService
 
         $message = $request->type === 'extend'
             ? ($approved
-                ? Lang::t('Your request to extend the pickup of :student until :time was approved.', ['student' => $request->student->full_name, 'time' => $time], $parent)
-                : Lang::t('Your request to extend the pickup of :student until :time was declined.', ['student' => $request->student->full_name, 'time' => $time], $parent))
+                ? Lang::t('Your request to extend the pickup of :student until :time on :date was approved.', ['student' => $request->student->full_name, 'time' => $time, 'date' => $this->date($request, $parent)], $parent)
+                : Lang::t('Your request to extend the pickup of :student until :time on :date was declined.', ['student' => $request->student->full_name, 'time' => $time, 'date' => $this->date($request, $parent)], $parent))
             : ($approved
-                ? Lang::t('Your request to pick up :student early at :time was approved.', ['student' => $request->student->full_name, 'time' => $time], $parent)
-                : Lang::t('Your request to pick up :student early at :time was declined.', ['student' => $request->student->full_name, 'time' => $time], $parent));
+                ? Lang::t('Your request to pick up :student early at :time on :date was approved.', ['student' => $request->student->full_name, 'time' => $time, 'date' => $this->date($request, $parent)], $parent)
+                : Lang::t('Your request to pick up :student early at :time on :date was declined.', ['student' => $request->student->full_name, 'time' => $time, 'date' => $this->date($request, $parent)], $parent));
 
         $this->send($parent, 'pickup_request_' . $request->status, $title, $message, $request);
     }
@@ -127,6 +127,7 @@ class PickupRequestService
                 'status' => $request->status,
                 'student_id' => $request->student_id,
                 'requested_time' => substr($request->requested_time, 0, 5),
+                'pickup_date' => $request->pickup_date->toDateString(),
             ],
         ]);
 
@@ -147,6 +148,7 @@ class PickupRequestService
                 'student_id' => (string) $request->student_id,
                 'request_type' => $request->type,
                 'status' => $request->status,
+                'pickup_date' => $request->pickup_date->toDateString(),
             ]);
         } catch (Throwable $e) {
             Log::error('Failed to send pickup request push notification', [
@@ -155,6 +157,12 @@ class PickupRequestService
                 'error' => $e->getMessage(),
             ]);
         }
+    }
+
+    /** Pickup date written in the recipient's language, e.g. "31 Dec 2026". */
+    protected function date(PickupRequest $request, User $recipient): string
+    {
+        return $request->pickup_date->copy()->locale(\App\Support\Locale::forAccount($recipient))->translatedFormat('j M Y');
     }
 
     protected function name(?User $user): string

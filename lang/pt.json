@@ -571,12 +571,12 @@
  "📷 Sent an attachment": "📷 Enviou um anexo",
  "Pickup time extension request": "Pedido de prolongamento da hora de recolha",
  "Early pickup request": "Pedido de recolha antecipada",
- ":parent asked to extend the pickup of :student until :time.": ":parent pediu para prolongar a recolha de :student até às :time.",
- ":parent asked to pick up :student early at :time.": ":parent pediu para recolher :student mais cedo, às :time.",
+ ":parent asked to extend the pickup of :student until :time on :date.": ":parent pediu para prolongar a recolha de :student até às :time em :date.",
+ ":parent asked to pick up :student early at :time on :date.": ":parent pediu para recolher :student mais cedo,  às :time em :date.",
  "Pickup request approved": "Pedido de recolha aprovado",
  "Pickup request declined": "Pedido de recolha recusado",
- "Your request to extend the pickup of :student until :time was approved.": "O seu pedido para prolongar a recolha de :student até às :time foi aprovado.",
- "Your request to extend the pickup of :student until :time was declined.": "O seu pedido para prolongar a recolha de :student até às :time foi recusado.",
- "Your request to pick up :student early at :time was approved.": "O seu pedido para recolher :student mais cedo, às :time, foi aprovado.",
- "Your request to pick up :student early at :time was declined.": "O seu pedido para recolher :student mais cedo, às :time, foi recusado."
+ "Your request to extend the pickup of :student until :time on :date was approved.": "O seu pedido para prolongar a recolha de :student até às :time em :date foi aprovado.",
+ "Your request to extend the pickup of :student until :time on :date was declined.": "O seu pedido para prolongar a recolha de :student até às :time em :date foi recusado.",
+ "Your request to pick up :student early at :time on :date was approved.": "O seu pedido para recolher :student mais cedo, às :time em :date foi aprovado.",
+ "Your request to pick up :student early at :time on :date was declined.": "O seu pedido para recolher :student mais cedo, às :time em :date foi recusado."
 }

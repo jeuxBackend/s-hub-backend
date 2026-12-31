@@ -124,7 +124,7 @@ Types you will see in the notification list and in the push `data.type`:
 | `pickup_request_approved` | parent | request approved |
 | `pickup_request_declined` | parent | request declined |
 
-Push `data` contains `pickup_request_id`, `student_id`, `request_type` and `status`. Use `pickup_request_id` to open the request. The in-app notification `meta` has the same values.
+Every notification message includes the pickup date, written in the reader's language (for example "... early at 16:00 on 31 Dec 2026."). Push `data` contains `pickup_request_id`, `student_id`, `request_type`, `status` and `pickup_date` (`YYYY-MM-DD`). Use `pickup_request_id` to open the request. The in-app notification `meta` has the same values.
 
 ## Frontend work needed
 

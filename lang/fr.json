@@ -571,12 +571,12 @@
  "📷 Sent an attachment": "📷 Pièce jointe envoyée",
  "Pickup time extension request": "Demande de prolongation de l'heure de récupération",
  "Early pickup request": "Demande de récupération anticipée",
- ":parent asked to extend the pickup of :student until :time.": ":parent a demandé de prolonger la récupération de :student jusqu'à :time.",
- ":parent asked to pick up :student early at :time.": ":parent a demandé de récupérer :student plus tôt, à :time.",
+ ":parent asked to extend the pickup of :student until :time on :date.": ":parent a demandé de prolonger la récupération de :student jusqu'à :time le :date.",
+ ":parent asked to pick up :student early at :time on :date.": ":parent a demandé de récupérer :student plus tôt à :time le :date.",
  "Pickup request approved": "Demande de récupération approuvée",
  "Pickup request declined": "Demande de récupération refusée",
- "Your request to extend the pickup of :student until :time was approved.": "Votre demande de prolonger la récupération de :student jusqu'à :time a été approuvée.",
- "Your request to extend the pickup of :student until :time was declined.": "Votre demande de prolonger la récupération de :student jusqu'à :time a été refusée.",
- "Your request to pick up :student early at :time was approved.": "Votre demande de récupérer :student plus tôt, à :time, a été approuvée.",
- "Your request to pick up :student early at :time was declined.": "Votre demande de récupérer :student plus tôt, à :time, a été refusée."
+ "Your request to extend the pickup of :student until :time on :date was approved.": "Votre demande de prolonger la récupération de :student jusqu'à :time le :date a été approuvée.",
+ "Your request to extend the pickup of :student until :time on :date was declined.": "Votre demande de prolonger la récupération de :student jusqu'à :time le :date a été refusée.",
+ "Your request to pick up :student early at :time on :date was approved.": "Votre demande de récupérer :student plus tôt à :time le :date a été approuvée.",
+ "Your request to pick up :student early at :time on :date was declined.": "Votre demande de récupérer :student plus tôt à :time le :date a été refusée."
 }
