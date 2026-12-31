@@ -568,5 +568,15 @@
  "institution_id is required.": "institution_id مطلوب.",
  "student_id is required for parent responses.": "student_id مطلوب لردود أولياء الأمور.",
  "student_ids and response_types must have the same number of items.": "يجب أن يكون عدد عناصر student_ids وresponse_types متساويًا.",
- "📷 Sent an attachment": "📷 تم إرسال مرفق"
+ "📷 Sent an attachment": "📷 تم إرسال مرفق",
+ "Pickup time extension request": "طلب تمديد وقت الاستلام",
+ "Early pickup request": "طلب استلام مبكر",
+ ":parent asked to extend the pickup of :student until :time.": "طلب :parent تمديد وقت استلام :student حتى الساعة :time.",
+ ":parent asked to pick up :student early at :time.": "طلب :parent استلام :student مبكراً في الساعة :time.",
+ "Pickup request approved": "تمت الموافقة على طلب الاستلام",
+ "Pickup request declined": "تم رفض طلب الاستلام",
+ "Your request to extend the pickup of :student until :time was approved.": "تمت الموافقة على طلبك بتمديد وقت استلام :student حتى الساعة :time.",
+ "Your request to extend the pickup of :student until :time was declined.": "تم رفض طلبك بتمديد وقت استلام :student حتى الساعة :time.",
+ "Your request to pick up :student early at :time was approved.": "تمت الموافقة على طلبك باستلام :student مبكراً في الساعة :time.",
+ "Your request to pick up :student early at :time was declined.": "تم رفض طلبك باستلام :student مبكراً في الساعة :time."
 }

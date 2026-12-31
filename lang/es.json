@@ -568,5 +568,15 @@
  "institution_id is required.": "institution_id es obligatorio.",
  "student_id is required for parent responses.": "student_id es obligatorio para las respuestas de padres/tutores.",
  "student_ids and response_types must have the same number of items.": "student_ids y response_types deben tener la misma cantidad de elementos.",
- "📷 Sent an attachment": "📷 Envió un archivo adjunto"
+ "📷 Sent an attachment": "📷 Envió un archivo adjunto",
+ "Pickup time extension request": "Solicitud de ampliación de la hora de recogida",
+ "Early pickup request": "Solicitud de recogida anticipada",
+ ":parent asked to extend the pickup of :student until :time.": ":parent solicitó ampliar la recogida de :student hasta las :time.",
+ ":parent asked to pick up :student early at :time.": ":parent solicitó recoger a :student antes, a las :time.",
+ "Pickup request approved": "Solicitud de recogida aprobada",
+ "Pickup request declined": "Solicitud de recogida rechazada",
+ "Your request to extend the pickup of :student until :time was approved.": "Su solicitud de ampliar la recogida de :student hasta las :time fue aprobada.",
+ "Your request to extend the pickup of :student until :time was declined.": "Su solicitud de ampliar la recogida de :student hasta las :time fue rechazada.",
+ "Your request to pick up :student early at :time was approved.": "Su solicitud de recoger a :student antes, a las :time, fue aprobada.",
+ "Your request to pick up :student early at :time was declined.": "Su solicitud de recoger a :student antes, a las :time, fue rechazada."
 }

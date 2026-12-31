@@ -160,11 +160,23 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active.user', 'user.locale'])-
         Route::patch('authorized-pickup/{authorizedPickup}/set-current', [\App\Http\Controllers\Api\Parent\AuthorizedPickupController::class, 'setCurrent']);
         Route::patch('authorized-pickup/{authorizedPickup}', [\App\Http\Controllers\Api\Parent\AuthorizedPickupController::class, 'update']);
         Route::delete('authorized-pickup/{authorizedPickup}', [\App\Http\Controllers\Api\Parent\AuthorizedPickupController::class, 'destroy']);
+        // Pickup time requests (extend / early pickup). A family member logged in as the parent can use these too.
+        Route::get('pickup-requests/options', [\App\Http\Controllers\Api\Pickup\ParentPickupRequestController::class, 'options']);
+        Route::get('pickup-requests', [\App\Http\Controllers\Api\Pickup\ParentPickupRequestController::class, 'index']);
+        Route::post('pickup-requests', [\App\Http\Controllers\Api\Pickup\ParentPickupRequestController::class, 'store']);
     });
 
     // Authorized pickups - list all: parent viewing their own, or school staff viewing a parent in their institution.
     Route::middleware(['otp.verified', 'role:parent,teacher,school-admin,principal'])->group(function () {
         Route::get('parent/authorized-pickup/all', [\App\Http\Controllers\Api\Parent\AuthorizedPickupController::class, 'all']);
+    });
+
+    // Pickup requests - teacher / principal review.
+    Route::middleware(['otp.verified', 'role:principal,teacher,school-admin'])->prefix('pickup-requests')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\Pickup\StaffPickupRequestController::class, 'index']);
+        Route::get('{id}', [\App\Http\Controllers\Api\Pickup\StaffPickupRequestController::class, 'show'])->whereNumber('id');
+        Route::patch('{id}/approve', [\App\Http\Controllers\Api\Pickup\StaffPickupRequestController::class, 'approve'])->whereNumber('id');
+        Route::patch('{id}/decline', [\App\Http\Controllers\Api\Pickup\StaffPickupRequestController::class, 'decline'])->whereNumber('id');
     });
 
     Route::put('update-profile', [UserController::class, 'updateProfile']);
